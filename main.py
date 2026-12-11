@@ -11,6 +11,7 @@ app = Flask(__name__)
 client = MongoClient(os.environ["MONGODB_URI"], serverSelectionTimeoutMS=5000)
 posts = client["board"]["posts"]
 
+#홈화면
 @app.get("/")
 def home():
     post_list = list(posts.find()) #결과 조회 리스트로나옴
@@ -19,6 +20,8 @@ def home():
         return Response("등록된 글이 없습니다.", mimetype="text/plain")
 
     return render_template("posts.html", posts=post_list)
+
+#게시글 보기
 @app.get('/posts/<post_id>')
 def post_detail(post_id):
     if not ObjectId.is_valid(post_id):
@@ -30,6 +33,7 @@ def post_detail(post_id):
 
     return render_template("post_detail.html", post=post)
 
+# 글쓰기 후 db등록
 @app.post("/posts")
 def create_post():
     title = request.form.get("title", "").strip()
@@ -57,13 +61,35 @@ def create_post():
 
 
 
-
+#글쓰기 창 이동
 @app.get('/posts/new')
 def new_post():
     return render_template("new_post.html")
 
-#@app.post("/posts")
+@app.post('/api/posts/<id>/comments')
+def post_comment(id):
 
+    if not ObjectId.is_valid(id):
+        abort(404)
+
+    author = request.form.get("author", "").strip()
+    body = request.form.get("body", "").strip()
+
+    if not author or not body:
+        abort(400, description="작성자, 본문을 모두 입력해 주세요.")
+
+    result = posts.update_one(
+        {"_id": ObjectId(id)},
+        {"$push":{"comments": {"author": author, "body": body}}},
+    )
+    #게시물
+    if result.matched_count == 0:
+        abort(404)
+
+    return redirect(
+        url_for("post_detail", post_id=id),
+        code=303,
+    )
 
 
 if __name__ == '__main__':

@@ -1,3 +1,19 @@
 <h1>{{ post.title }}</h1>
 <p>{{ post.body }}</p>
+<h2>댓글</h2>
+{% for comment in post.get("comments",[]) %}
+    <p><strong>{{ comment.author }}</strong></p>
+    <p>{{ comment.body }}</p>
+{% else %}
+    <p>등록된 댓글이 없습니다.</p>
+{% endfor %}
+
+<h1>댓글쓰기</h1>
+
+<form action="/api/posts/{{ post['_id'] }}/comments" method="post">
+  <p><label>작성자 <input name="author" required></label></p>
+  <p><label>본문 <textarea name="body" required></textarea></label></p>
+  <button type="submit">댓글등록</button>
+</form>
+
 <a href="/">목록으로 돌아가기</a>
