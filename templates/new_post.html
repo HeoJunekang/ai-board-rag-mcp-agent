@@ -1,0 +1,11 @@
+<h1>글쓰기</h1>
+
+<form action="/posts" method="post">
+  <p><label>제목 <input name="title" required></label></p>
+  <p><label>작성자 <input name="author" required></label></p>
+  <p><label>본문 <textarea name="body" required></textarea></label></p>
+  <p><label>태그 <input name="tags" placeholder="Flask, MongoDB"></label></p>
+  <button type="submit">저장</button>
+</form>
+
+<a href="/">목록으로 돌아가기</a>
