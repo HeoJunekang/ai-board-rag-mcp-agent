@@ -8,6 +8,7 @@
       <a href="{{ url_for('post_detail', post_id=post['_id']) }}"> <!-- url_for은 post_detail의 함수를 찾음. 그곳의 api요청에 post_id를 대입-->
         {{ post.title }}
       </a>
+      <p>작성자 {{ post.get('author') or '익명' }}</p>
     </li>
   {% endfor %}
 </ul>
