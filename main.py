@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 from dns.resolver import reset_default_resolver
 from flask import Flask, render_template, Response, abort, jsonify, request, redirect, url_for
 from pymongo import MongoClient
+from werkzeug.exceptions import BadRequest
 
 SEOUL_TZ = ZoneInfo("Asia/Seoul")
 
@@ -95,32 +96,49 @@ def post_detail(post_id):
 
     return render_template("post_detail.html", post=post)
 
+def save_post(data, tags):
+    title = data.get("title")
+    author = data.get("author")
+    body = data.get("body")
+
+    if not all(isinstance(value, str) and value.strip() for value in (title, author, body)):
+        abort(400, description="제목, 작성자, 본문을 모두 입력해 주세요.")
+    if not isinstance(tags, list) or any(not isinstance(tag, str) for tag in tags):
+        abort(400, description="태그는 문자열 리스트로 입력해 주세요.")
+
+    result = posts.insert_one({
+        "title": title.strip(),
+        "author": author.strip(),
+        "body": body.strip(),
+        "tags": [tag.strip() for tag in tags if tag.strip()],
+        "created_at": datetime.now(timezone.utc),
+    })
+    return result.inserted_id
+
+
+@app.post("/api/posts")
+def create_post_api():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error="JSON 객체를 보내 주세요."), 400
+
+    try:
+        post_id = save_post(data, data.get("tags", []))
+    except BadRequest as error:
+        return jsonify(error=error.description), 400
+
+    return jsonify(id=str(post_id)), 201
+
+
 # 글쓰기 후 db등록
 @app.post("/posts")
 def create_post():
-    title = request.form.get("title", "").strip()
-    author = request.form.get("author", "").strip()
-    body = request.form.get("body", "").strip()
-
-    if not title or not author or not body:
-        abort(400, description="제목, 작성자, 본문을 모두 입력해 주세요.")
-
-    raw_tags = request.form.get("tags", "")
-    tags = [tag.strip() for tag in raw_tags.split(",") if tag.strip()]
-
-    result = posts.insert_one({
-        "title": title,
-        "author": author,
-        "body": body,
-        "tags": tags,
-        "created_at": datetime.now(timezone.utc),
-    })
-
+    tags = request.form.get("tags", "").split(",")
+    post_id = save_post(request.form, tags)
     return redirect(
-        url_for("post_detail", post_id=result.inserted_id),
+        url_for("post_detail", post_id=post_id),
         code=303,
     )
-
 
 
 #글쓰기 창 이동
