@@ -3,9 +3,12 @@ import os
 
 from bson import ObjectId
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from dns.resolver import reset_default_resolver
 from flask import Flask, render_template, Response, abort, request, redirect, url_for
 from pymongo import MongoClient
+
+SEOUL_TZ = ZoneInfo("Asia/Seoul")
 
 app = Flask(__name__)
 client = MongoClient(os.environ["MONGODB_URI"], serverSelectionTimeoutMS=5000)
@@ -18,6 +21,16 @@ def home():
 
     if post_list is None:
         return Response("등록된 글이 없습니다.", mimetype="text/plain")
+
+    for post in post_list:
+        created_at = post.get("created_at")
+        if not isinstance(created_at, datetime):
+            post["display_date"] = None
+            continue
+
+        if created_at.tzinfo is None:
+            created_at = created_at.replace(tzinfo=timezone.utc)
+        post["display_date"] = created_at.astimezone(SEOUL_TZ).date().isoformat()
 
     return render_template("posts.html", posts=post_list)
 
@@ -78,9 +91,14 @@ def post_comment(id):
     if not author or not body:
         abort(400, description="작성자, 본문을 모두 입력해 주세요.")
 
+    comment = {
+        "author": author,
+        "body": body,
+        "created_at": datetime.now(timezone.utc),
+    }
     result = posts.update_one(
         {"_id": ObjectId(id)},
-        {"$push":{"comments": {"author": author, "body": body}}},
+        {"$push": {"comments": comment}},
     )
     #게시물
     if result.matched_count == 0:
