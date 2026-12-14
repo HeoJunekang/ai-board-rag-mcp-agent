@@ -9,6 +9,15 @@
         {{ post.title }}
       </a>
       <p>작성자 {{ post.get('author') or '익명' }}</p>
+      {% set tags = post.get('tags') or [] %}
+      {% if tags %}
+        <p>
+          태그
+          {% for tag in tags %}
+            <span>{{ tag }}</span>{% if not loop.last %} · {% endif %}
+          {% endfor %}
+        </p>
+      {% endif %}
     </li>
   {% endfor %}
 </ul>
