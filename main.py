@@ -36,37 +36,56 @@ def home():
     return render_template("posts.html", posts=post_list)
 
 
+def utc_timestamp(value):
+    if not isinstance(value, datetime):
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc).isoformat()
+
+
+def post_summary(post):
+    return {
+        "id": str(post["_id"]),
+        "title": post["title"],
+        "author": post.get("author") or "익명",
+        "tags": post.get("tags") or [],
+        "created_at": utc_timestamp(post.get("created_at")),
+    }
+
+
+def find_post(post_id):
+    if not ObjectId.is_valid(post_id):
+        return None
+    return posts.find_one({"_id": ObjectId(post_id)})
+
+
 @app.get("/api/posts")
 def get_posts():
-    result = []
+    return jsonify([post_summary(post) for post in posts.find()])
 
-    for post in posts.find():
-        created_at = post.get("created_at")
-        timestamp = None
 
-        if isinstance(created_at, datetime):
-            if created_at.tzinfo is None:
-                created_at = created_at.replace(tzinfo=timezone.utc)
-            timestamp = created_at.astimezone(timezone.utc).isoformat()
+@app.get("/api/posts/<post_id>")
+def get_post_detail(post_id):
+    post = find_post(post_id)
+    if post is None:
+        return jsonify(error="게시글을 찾을 수 없습니다."), 404
 
-        result.append({
-            "id": str(post["_id"]),
-            "title": post["title"],
-            "author": post.get("author") or "익명",
-            "tags": post.get("tags") or [],
-            "created_at": timestamp,
-        })
-
-    return jsonify(result)
+    comments = [
+        {
+            "author": comment.get("author") or "익명",
+            "body": comment.get("body", ""),
+            "created_at": utc_timestamp(comment.get("created_at") or comment.get("createdAt")),
+        }
+        for comment in post.get("comments") or []
+    ]
+    return jsonify({**post_summary(post), "body": post.get("body", ""), "comments": comments})
 
 
 #게시글 보기
 @app.get('/posts/<post_id>')
 def post_detail(post_id):
-    if not ObjectId.is_valid(post_id):
-        abort(404)
-
-    post = posts.find_one({"_id": ObjectId(post_id)})
+    post = find_post(post_id)
     if post is None:
         abort(404)
 
