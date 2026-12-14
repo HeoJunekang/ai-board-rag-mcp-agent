@@ -14,6 +14,14 @@ app = Flask(__name__)
 client = MongoClient(os.environ["MONGODB_URI"], serverSelectionTimeoutMS=5000)
 posts = client["board"]["posts"]
 
+def format_seoul_time(value, date_format):
+    if not isinstance(value, datetime):
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(SEOUL_TZ).strftime(date_format)
+
+
 #홈화면
 @app.get("/")
 def home():
@@ -23,14 +31,7 @@ def home():
         return Response("등록된 글이 없습니다.", mimetype="text/plain")
 
     for post in post_list:
-        created_at = post.get("created_at")
-        if not isinstance(created_at, datetime):
-            post["display_date"] = None
-            continue
-
-        if created_at.tzinfo is None:
-            created_at = created_at.replace(tzinfo=timezone.utc)
-        post["display_date"] = created_at.astimezone(SEOUL_TZ).date().isoformat()
+        post["display_date"] = format_seoul_time(post.get("created_at"), "%Y-%m-%d")
 
     return render_template("posts.html", posts=post_list)
 
@@ -43,6 +44,10 @@ def post_detail(post_id):
     post = posts.find_one({"_id": ObjectId(post_id)})
     if post is None:
         abort(404)
+
+    for comment in post.get("comments") or []:
+        created_at = comment.get("created_at") or comment.get("createdAt")
+        comment["display_time"] = format_seoul_time(created_at, "%Y-%m-%d %H:%M")
 
     return render_template("post_detail.html", post=post)
 

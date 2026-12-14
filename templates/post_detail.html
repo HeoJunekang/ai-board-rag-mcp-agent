@@ -1,8 +1,8 @@
 <h1>{{ post.title }}</h1>
 <p>{{ post.body }}</p>
 <h2>댓글</h2>
-{% for comment in post.get("comments",[]) %}
-    <p><strong>{{ comment.author }}</strong></p>
+{% for comment in post.get("comments") or [] %}
+    <p><strong>{{ comment.author }}</strong> · {{ comment.display_time or '작성일 없음' }}</p>
     <p>{{ comment.body }}</p>
 {% else %}
     <p>등록된 댓글이 없습니다.</p>
