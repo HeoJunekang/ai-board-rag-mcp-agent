@@ -5,7 +5,7 @@ from bson import ObjectId
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from dns.resolver import reset_default_resolver
-from flask import Flask, render_template, Response, abort, request, redirect, url_for
+from flask import Flask, render_template, Response, abort, jsonify, request, redirect, url_for
 from pymongo import MongoClient
 
 SEOUL_TZ = ZoneInfo("Asia/Seoul")
@@ -34,6 +34,31 @@ def home():
         post["display_date"] = format_seoul_time(post.get("created_at"), "%Y-%m-%d")
 
     return render_template("posts.html", posts=post_list)
+
+
+@app.get("/api/posts")
+def get_posts():
+    result = []
+
+    for post in posts.find():
+        created_at = post.get("created_at")
+        timestamp = None
+
+        if isinstance(created_at, datetime):
+            if created_at.tzinfo is None:
+                created_at = created_at.replace(tzinfo=timezone.utc)
+            timestamp = created_at.astimezone(timezone.utc).isoformat()
+
+        result.append({
+            "id": str(post["_id"]),
+            "title": post["title"],
+            "author": post.get("author") or "익명",
+            "tags": post.get("tags") or [],
+            "created_at": timestamp,
+        })
+
+    return jsonify(result)
+
 
 #게시글 보기
 @app.get('/posts/<post_id>')
