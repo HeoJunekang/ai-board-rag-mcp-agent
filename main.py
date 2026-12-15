@@ -7,7 +7,10 @@ from zoneinfo import ZoneInfo
 from dns.resolver import reset_default_resolver
 from flask import Flask, render_template, Response, abort, jsonify, request, redirect, url_for
 from pymongo import MongoClient
+from pymongo.errors import PyMongoError
 from werkzeug.exceptions import BadRequest
+
+from rag_search import run_rag
 
 SEOUL_TZ = ZoneInfo("Asia/Seoul")
 
@@ -35,6 +38,40 @@ def home():
         post["display_date"] = format_seoul_time(post.get("created_at"), "%Y-%m-%d")
 
     return render_template("posts.html", posts=post_list)
+
+
+@app.get("/assistant")
+def assistant_page():
+    return render_template("assistant.html")
+
+
+@app.post("/api/rag/ask")
+def ask_rag():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error="JSON 객체를 보내 주세요."), 400
+
+    question = data.get("question")
+    if not isinstance(question, str) or not question.strip():
+        return jsonify(error="질문을 입력해 주세요."), 400
+
+    if not os.getenv("GEMINI_API_KEY"):
+        return jsonify(error="Flask 실행 설정에 GEMINI_API_KEY를 추가해 주세요."), 503
+
+    try:
+        result = run_rag(client["board"]["rag_chunks"], question.strip())
+    except PyMongoError as error:
+        app.logger.warning("RAG 검색 실패 (%s)", type(error).__name__)
+        return jsonify(error="게시글 검색에 실패했어요. 잠시 후 다시 시도해 주세요."), 503
+    except (OSError, RuntimeError) as error:
+        app.logger.warning("Gemini 요청 실패 (%s)", type(error).__name__)
+        return jsonify(error="Gemini에서 답변을 받지 못했어요. 잠시 후 다시 시도해 주세요."), 502
+
+    sources = [
+        {**source, "url": url_for("post_detail", post_id=source["post_id"])}
+        for source in result["sources"]
+    ]
+    return jsonify(answer=result["answer"], sources=sources)
 
 
 def utc_timestamp(value):

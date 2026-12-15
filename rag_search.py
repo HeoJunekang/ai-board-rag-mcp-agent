@@ -63,7 +63,7 @@ def answer_question(question: str, chunks: list[dict]) -> tuple[str, list[dict]]
             sources_by_post[post_id] = {
                 "number": len(sources_by_post) + 1,
                 "title": chunk["title"],
-                "url": f"{BOARD_BASE_URL}/posts/{post_id}",
+                "post_id": post_id,
             }
 
         context.append({
@@ -91,39 +91,50 @@ def answer_question(question: str, chunks: list[dict]) -> tuple[str, list[dict]]
     return answer, sources
 
 
+def run_rag(collection, question: str) -> dict:
+    question_vector = embed_question(question)
+    scored_chunks = score_chunks(collection, question_vector)
+    top_chunks = sorted(scored_chunks, key=lambda chunk: chunk["score"], reverse=True)[:3]
+    answer, sources = answer_question(question, top_chunks)
+    return {
+        "answer": answer,
+        "sources": sources,
+        "top_chunks": top_chunks,
+        "compared_chunks": len(scored_chunks),
+        "embedding_dimensions": len(question_vector),
+    }
+
+
 def main():
     uri = os.getenv("MONGODB_URI")
     if not uri:
         raise SystemExit("PyCharm 실행 설정에 MONGODB_URI를 추가해 주세요.")
 
-    question = input("질문을 입력하세요: ")
-    try:
-        vector = embed_question(question)
-    except ValueError as error:
-        raise SystemExit(str(error)) from None
+    question = input("질문을 입력하세요: ").strip()
+    if not question:
+        raise SystemExit("질문을 입력해 주세요.")
 
     with MongoClient(uri, serverSelectionTimeoutMS=5000) as client:
-        results = score_chunks(client["board"]["rag_chunks"], vector)
+        result = run_rag(client["board"]["rag_chunks"], question)
 
     print(f"임베딩 모델: {EMBEDDING_MODEL}")
-    print(f"벡터 길이: {len(vector)}")
-    print(f"유사도를 계산한 청크: {len(results)}건")
+    print(f"벡터 길이: {result['embedding_dimensions']}")
+    print(f"유사도를 계산한 청크: {result['compared_chunks']}건")
 
-    top_chunks = sorted(results, key=lambda chunk: chunk["score"], reverse=True)[:3]
-    for rank, chunk in enumerate(top_chunks, start=1):
+    for rank, chunk in enumerate(result["top_chunks"], start=1):
         print(f"\n{rank}. 게시글 제목: {chunk['title']}")
         print(f"청크 번호: {chunk['chunk_index']}")
         print(f"코사인 유사도: {chunk['score']:.4f}")
         print("청크 전체 텍스트:")
         print(chunk["text"])
 
-    answer, sources = answer_question(question, top_chunks)
     print("\n답변")
-    print(answer)
-    if sources:
+    print(result["answer"])
+    if result["sources"]:
         print("\n출처")
-        for source in sources:
-            print(f"[{source['number']}] {source['title']} - {source['url']}")
+        for source in result["sources"]:
+            url = f"{BOARD_BASE_URL}/posts/{source['post_id']}"
+            print(f"[{source['number']}] {source['title']} - {url}")
 
 
 if __name__ == "__main__":
