@@ -3,16 +3,14 @@ import os
 
 from bson import ObjectId
 from datetime import datetime, timezone
-from zoneinfo import ZoneInfo
-from dns.resolver import reset_default_resolver
 from flask import Flask, render_template, Response, abort, jsonify, request, redirect, url_for
 from pymongo import MongoClient
 from pymongo.errors import PyMongoError
 from werkzeug.exceptions import BadRequest
 
+from mcp_client import run_request
+from post_service import POST_NOT_FOUND, SEOUL_TZ, find_post, post_detail_data, post_summary
 from rag_search import run_rag
-
-SEOUL_TZ = ZoneInfo("Asia/Seoul")
 
 app = Flask(__name__)
 client = MongoClient(os.environ["MONGODB_URI"], serverSelectionTimeoutMS=5000)
@@ -74,28 +72,26 @@ def ask_rag():
     return jsonify(answer=result["answer"], sources=sources)
 
 
-def utc_timestamp(value):
-    if not isinstance(value, datetime):
-        return None
-    if value.tzinfo is None:
-        value = value.replace(tzinfo=timezone.utc)
-    return value.astimezone(timezone.utc).isoformat()
+@app.post("/api/mcp/ask")
+def ask_mcp():
+    data = request.get_json(silent=True)
+    question = data.get("question") if isinstance(data, dict) else None
+    if not isinstance(question, str) or not question.strip():
+        return jsonify(error="질문을 입력해 주세요."), 400
+    result = run_request(question=question.strip())
+    return jsonify(result), 502 if "error" in result else 200
 
 
-def post_summary(post):
-    return {
-        "id": str(post["_id"]),
-        "title": post["title"],
-        "author": post.get("author") or "익명",
-        "tags": post.get("tags") or [],
-        "created_at": utc_timestamp(post.get("created_at")),
-    }
-
-
-def find_post(post_id):
+@app.post("/api/posts/<post_id>/summary")
+def summarize_post(post_id):
     if not ObjectId.is_valid(post_id):
-        return None
-    return posts.find_one({"_id": ObjectId(post_id)})
+        return jsonify(error="게시글 ID 형식을 확인하세요."), 400
+    if not os.getenv("GEMINI_API_KEY"):
+        return jsonify(error="GEMINI_API_KEY 설정을 확인하세요."), 503
+    result = run_request(tool_name="summarize_thread", arguments={"post_id": post_id})
+    if "error" in result:
+        return jsonify(result), 404 if result["error"] == POST_NOT_FOUND else 502
+    return jsonify(result["result"])
 
 
 @app.get("/api/posts")
@@ -105,25 +101,17 @@ def get_posts():
 
 @app.get("/api/posts/<post_id>")
 def get_post_detail(post_id):
-    post = find_post(post_id)
+    post = find_post(posts, post_id)
     if post is None:
         return jsonify(error="게시글을 찾을 수 없습니다."), 404
 
-    comments = [
-        {
-            "author": comment.get("author") or "익명",
-            "body": comment.get("body", ""),
-            "created_at": utc_timestamp(comment.get("created_at") or comment.get("createdAt")),
-        }
-        for comment in post.get("comments") or []
-    ]
-    return jsonify({**post_summary(post), "body": post.get("body", ""), "comments": comments})
+    return jsonify(post_detail_data(post))
 
 
 #게시글 보기
 @app.get('/posts/<post_id>')
 def post_detail(post_id):
-    post = find_post(post_id)
+    post = find_post(posts, post_id)
     if post is None:
         abort(404)
 

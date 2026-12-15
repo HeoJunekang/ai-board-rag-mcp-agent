@@ -1,5 +1,27 @@
 <h1>{{ post.title }}</h1>
 <p>{{ post.body }}</p>
+<button type="button" id="summarize" data-url="{{ url_for('summarize_post', post_id=post['_id']) }}">AI 요약</button>
+<p id="summary" role="status" style="white-space: pre-wrap"></p>
+
+<script>
+  const summarize = document.querySelector("#summarize");
+  const summary = document.querySelector("#summary");
+
+  summarize.addEventListener("click", async () => {
+    summarize.disabled = true;
+    summary.textContent = "본문과 댓글을 요약하고 있어요.";
+    try {
+      const response = await fetch(summarize.dataset.url, { method: "POST" });
+      const data = await response.json();
+      summary.textContent = response.ok ? data.summary : data.error;
+    } catch {
+      summary.textContent = "요약을 불러오지 못했어요. 다시 시도해 주세요.";
+    } finally {
+      summarize.disabled = false;
+    }
+  });
+</script>
+
 <h2>댓글</h2>
 {% for comment in post.get("comments") or [] %}
     <p><strong>{{ comment.author }}</strong> · {{ comment.display_time or '작성일 없음' }}</p>

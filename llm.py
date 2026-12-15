@@ -1,11 +1,14 @@
 import json
 import math
 import os
+import time
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 EMBEDDING_MODEL = "gemini-embedding-2"
 EMBEDDING_DIMENSIONS = 768
+BOARD_MODEL = "gemini-3.5-flash-lite"
 
 
 def gemini_request(path, payload, headers=None):
@@ -48,13 +51,24 @@ def embed_text(text: str) -> list[float]:
     return values
 
 
-def ask_llm(question: str, *, model: str = "gemini-4-hydrogen") -> str:
-    result = gemini_request(
-        "interactions",
-        {"model": model, "input": question},
-        headers={"Api-Revision": "2026-05-20"},
-    )
+def interaction(**payload):
+    headers = {"Api-Revision": "2026-05-20"}
+    try:
+        return gemini_request("interactions", payload, headers=headers)
+    except HTTPError as error:
+        if error.code != 503:
+            raise
+        error.close()
+    # 모델 과부하 시 실패한 요청만 한 번 재시도한다.
+    time.sleep(1)
+    return gemini_request("interactions", payload, headers=headers)
 
+
+def ask_llm(question: str, *, model: str = "gemini-4-hydrogen") -> str:
+    return response_text(interaction(model=model, input=question))
+
+
+def response_text(result: dict) -> str:
     answer_parts = []
     for step in result.get("steps", []):
         if step["type"] != "model_output":

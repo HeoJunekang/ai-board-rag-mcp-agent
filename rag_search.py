@@ -5,10 +5,9 @@ from math import sqrt
 
 from pymongo import MongoClient
 
-from llm import EMBEDDING_DIMENSIONS, EMBEDDING_MODEL, ask_llm, embed_text
+from llm import BOARD_MODEL, EMBEDDING_DIMENSIONS, EMBEDDING_MODEL, ask_llm, embed_text
 
 BOARD_BASE_URL = "http://127.0.0.1:5000"
-RAG_ANSWER_MODEL = "gemini-3.5-flash-lite"
 INSUFFICIENT_EVIDENCE = "게시판에서 답변할 근거를 찾지 못했습니다."
 
 
@@ -82,7 +81,7 @@ def answer_question(question: str, chunks: list[dict]) -> tuple[str, list[dict]]
         "출처 URL은 따로 출력됩니다.\n\n"
         f"{material}"
     )
-    answer = ask_llm(prompt, model=RAG_ANSWER_MODEL)
+    answer = ask_llm(prompt, model=BOARD_MODEL)
     cited_numbers = set(re.findall(r"\[([1-9][0-9]*)\]", answer))
     sources = [
         source for source in sources_by_post.values()

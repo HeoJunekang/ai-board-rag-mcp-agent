@@ -1,4 +1,6 @@
 .venv/
+.venv-mcp/
+mcp.log
 .idea/
 __pycache__/
 .env
