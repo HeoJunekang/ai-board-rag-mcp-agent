@@ -79,6 +79,8 @@ def ask_mcp():
     if not isinstance(question, str) or not question.strip():
         return jsonify(error="질문을 입력해 주세요."), 400
     result = run_request(question=question.strip())
+    for source in result.get("sources", []):
+        source["url"] = url_for("post_detail", post_id=source["post_id"])
     return jsonify(result), 502 if "error" in result else 200
 
 
