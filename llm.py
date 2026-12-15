@@ -48,10 +48,10 @@ def embed_text(text: str) -> list[float]:
     return values
 
 
-def ask_llm(question: str) -> str:
+def ask_llm(question: str, *, model: str = "gemini-4-hydrogen") -> str:
     result = gemini_request(
         "interactions",
-        {"model": "gemini-4-hydrogen", "input": question},
+        {"model": model, "input": question},
         headers={"Api-Revision": "2026-05-20"},
     )
 
