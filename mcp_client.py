@@ -10,6 +10,7 @@ from pathlib import Path
 
 from llm import BOARD_MODEL, interaction, response_text
 from post_service import SEOUL_TZ
+from metrics import record
 
 
 def function_description(tool):
@@ -25,6 +26,7 @@ def function_description(tool):
 async def call_tool(session, name, arguments):
     logging.info("→ tools/call %s", name)
     result = await session.call_tool(name, arguments, read_timeout_seconds=timedelta(seconds=150))
+    record((getattr(result, "meta", None) or {}).get("board_usage", []))
     if result.isError:
         logging.warning("← tools/call %s 실패", name)
         return {"tool": name, "error": result.content[0].text}
@@ -142,7 +144,7 @@ async def ask_gemini(session, tools, question):
         return reply
 
 
-async def run_mcp(*, question=None, tool_name=None, arguments=None):
+async def run_mcp(*, question=None, tool_name=None, arguments=None, handler=None):
     # 기존 Python 3.9 환경에서도 Flask와 RAG는 시작할 수 있게 한다.
     try:
         from mcp import ClientSession, StdioServerParameters
@@ -161,6 +163,8 @@ async def run_mcp(*, question=None, tool_name=None, arguments=None):
             logging.info("← initialize %s (%s)", info.serverInfo.name, info.protocolVersion)
             tools = (await session.list_tools()).tools
             logging.info("← tools/list %s", [tool.name for tool in tools])
+            if handler:
+                return await handler(session, tools)
             if tool_name:
                 return await call_tool(session, tool_name, arguments or {})
             if question is not None:

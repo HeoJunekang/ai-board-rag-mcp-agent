@@ -1,6 +1,8 @@
 .venv/
 .venv-mcp/
 mcp.log
+agent.jsonl
+experiments/results/
 .idea/
 __pycache__/
 .env

@@ -5,6 +5,8 @@ import time
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
+from metrics import elapsed, record
+
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 EMBEDDING_MODEL = "gemini-embedding-2"
 EMBEDDING_DIMENSIONS = 768
@@ -29,8 +31,23 @@ def gemini_request(path, payload, headers=None):
         headers=request_headers,
         method="POST",
     )
-    with urlopen(request, timeout=60) as response:
-        return json.load(response)
+    start = time.perf_counter()
+    data = None
+    http_status = None
+    try:
+        with urlopen(request, timeout=60) as response:
+            http_status = getattr(response, "status", 200)
+            data = json.load(response)
+            return data
+    except HTTPError as exc:
+        http_status = exc.code
+        raise
+    finally:
+        usage = (data.get("usage") or {}) if isinstance(data, dict) else {}
+        record([{"kind": "embedding" if path.endswith(":embedContent") else "generation",
+                 "ms": elapsed(start), "failed": data is None, "http": http_status,
+                 "input": usage.get("total_input_tokens") or 0,
+                 "output": usage.get("total_output_tokens") or 0}])
 
 
 def embed_text(text: str) -> list[float]:
@@ -56,11 +73,15 @@ def interaction(**payload):
     try:
         return gemini_request("interactions", payload, headers=headers)
     except HTTPError as error:
-        if error.code != 503:
+        if error.code not in (429, 503):
             raise
+        # 도구를 다시 실행하지 않고 실패한 생성 요청 하나만 재시도한다.
+        delay = error.headers.get("Retry-After", "") if error.headers else ""
+        if delay.isdigit() and int(delay) > 30:
+            raise
+        wait = int(delay) if delay.isdigit() else (10 if error.code == 429 else 1)
         error.close()
-    # 모델 과부하 시 실패한 요청만 한 번 재시도한다.
-    time.sleep(1)
+    time.sleep(wait)
     return gemini_request("interactions", payload, headers=headers)
 
 

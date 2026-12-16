@@ -87,7 +87,7 @@ function show(data) {
   $("#verdict").textContent = data.verdict;
   $("#action-title").textContent = data.recommend_reply ? "댓글로 이어서\n물어보는 건 어때요?" :
     data.sources.length ? "새 질문으로 올려보세요" : "중복 여부를 판단하기 어려워요";
-  $("#reason").textContent = data.reason;
+  $("#reason").textContent = [...new Set([data.assessment, data.reason])].filter(Boolean).join(" ");
   $("#refs").replaceChildren();
   data.sources.forEach((source, index) => {
     const link = document.createElement("a"), meta = document.createElement("small");
@@ -141,9 +141,9 @@ $("#review").onclick = async () => {
   $("#notice").textContent = "비슷한 글을 찾고 제목과 태그를 점검하고 있어요.";
   $("#review").disabled = true;
   try {
-    const res = await fetch("/api/posts/review", {
+    const res = await fetch("/api/agent/run", {
       method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({title:data.title,body:data.body})
+      body:JSON.stringify({action:"review",title:data.title,body:data.body})
     });
     const result = await res.json();
     if (!res.ok) { $("#notice").textContent = result.error; return; }

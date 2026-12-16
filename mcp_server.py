@@ -9,12 +9,14 @@ from typing import Any
 
 from bson import ObjectId
 from mcp.server.fastmcp import FastMCP
+from mcp.types import CallToolResult, TextContent
 from mcp.server.fastmcp.exceptions import ToolError
 from pydantic import ValidationError
 from pymongo import MongoClient
 from pymongo.errors import PyMongoError
 
 from llm import BOARD_MODEL, ask_llm
+from metrics import measure
 from post_service import POST_NOT_FOUND, find_post, post_detail_data, post_summary, search_filter
 from rag_search import embed_question, score_chunks
 
@@ -24,14 +26,20 @@ class BoardServer(FastMCP):
         """실패한 요청도 기록한다. stdout은 MCP 메시지 전용이다."""
         started = monotonic()
         status = "error"
+        usage = []
         try:
             tools = {tool.name: tool for tool in await self.list_tools()}
             if name not in tools:
                 raise ToolError("등록되지 않은 도구입니다.")
             if arguments.keys() - tools[name].inputSchema["properties"].keys():
                 raise ToolError("지원하지 않는 입력 항목입니다.")
-            result = await super().call_tool(name, arguments)
+            with measure() as usage:
+                result = await super().call_tool(name, arguments)
             status = "ok"
+            if usage and isinstance(result, tuple):
+                # MCP 서버는 별도 프로세스다. 측정값은 모델에 보내는 본문과 분리한다.
+                return CallToolResult(content=list(result[0]), structuredContent=result[1],
+                                      _meta={"board_usage": usage})
             return result
         except ToolError as error:
             cause = error.__cause__
@@ -48,7 +56,8 @@ class BoardServer(FastMCP):
                 message = str(cause)
             else:
                 message = "도구 실행 중 오류가 발생했습니다."
-            raise ToolError(message) from None
+            return CallToolResult(isError=True, content=[TextContent(type="text", text=message)],
+                                  _meta={"board_usage": usage})
         finally:
             elapsed_ms = (monotonic() - started) * 1000
             logging.info("tools/call name=%r status=%s duration_ms=%.0f", name, status, elapsed_ms)

@@ -3,11 +3,12 @@ import os
 
 from bson import ObjectId
 from datetime import datetime, timezone
-from flask import Flask, render_template, Response, abort, jsonify, request, redirect, url_for
+from flask import Flask, render_template, abort, jsonify, request, redirect, url_for
 from pymongo import MongoClient
 from pymongo.errors import PyMongoError
 from werkzeug.exceptions import BadRequest
 
+from agent import LIMITS, run_agent, run_draft
 from mcp_client import run_request
 from post_service import POST_NOT_FOUND, SEOUL_TZ, find_post, post_detail_data, post_summary
 from rag_search import run_rag
@@ -27,10 +28,8 @@ def format_seoul_time(value, date_format):
 #홈화면
 @app.get("/")
 def home():
-    post_list = list(posts.find()) #결과 조회 리스트로나옴
-
-    if post_list is None:
-        return Response("등록된 글이 없습니다.", mimetype="text/plain")
+    post_list = list(posts.find({}, {"title": 1, "author": 1, "tags": 1, "comments.author": 1,
+                                    "created_at": 1}).sort([("created_at", -1), ("_id", -1)]))
 
     for post in post_list:
         post["display_date"] = format_seoul_time(post.get("created_at"), "%Y-%m-%d")
@@ -84,6 +83,46 @@ def ask_mcp():
     return jsonify(result), 502 if "error" in result else 200
 
 
+@app.post("/api/agent/run")
+def ask_agent():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error="JSON 객체를 보내 주세요."), 400
+    if data.get("action") == "review":
+        return review_post()
+    question = data.get("question", data.get("request"))
+    stage = data.get("stage", "agent")
+    if not isinstance(question, str) or not 1 <= len(question.strip()) <= 20000:
+        return jsonify(error="질문을 1~20,000자로 입력해 주세요."), 400
+    if not isinstance(stage, str) or stage not in LIMITS:
+        return jsonify(error="단계를 확인하세요."), 400
+    if not os.getenv("GEMINI_API_KEY"):
+        return jsonify(error="GEMINI_API_KEY 설정을 확인하세요."), 503
+    result = run_agent(client["board"]["rag_chunks"], question.strip(), stage)
+    for source in result["sources"]:
+        source["url"] = url_for("post_detail", post_id=source["post_id"])
+    return jsonify(result), 502 if "error" in result else 200
+
+
+@app.post("/api/posts/review")
+def review_post():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not all(
+        isinstance(data.get(k), str) and data[k].strip() for k in ("title", "body")
+    ):
+        return jsonify(error="제목과 내용을 모두 입력해 주세요."), 400
+    if not os.getenv("GEMINI_API_KEY"):
+        return jsonify(error="AI 점검에는 GEMINI_API_KEY가 필요해요. 바로 등록도 가능해요."), 503
+    if len(data["title"]) > 150 or len(data["body"]) > 20000:
+        return jsonify(error="제목은 150자, 내용은 20,000자 이내로 입력해 주세요."), 400
+    result = run_draft(data["title"].strip(), data["body"].strip())
+    if "error" in result:
+        return jsonify(result), 502
+    for source in result["sources"]:
+        source["url"] = url_for("post_detail", post_id=source["id"])
+    return jsonify(result)
+
+
 @app.post("/api/posts/<post_id>/summary")
 def summarize_post(post_id):
     if not ObjectId.is_valid(post_id):
@@ -117,6 +156,7 @@ def post_detail(post_id):
     if post is None:
         abort(404)
 
+    post["display_date"] = format_seoul_time(post.get("created_at"), "%Y-%m-%d")
     for comment in post.get("comments") or []:
         created_at = comment.get("created_at") or comment.get("createdAt")
         comment["display_time"] = format_seoul_time(created_at, "%Y-%m-%d %H:%M")
@@ -176,14 +216,17 @@ def new_post():
 @app.post('/api/posts/<id>/comments')
 def post_comment(id):
 
+    def invalid(message, status):
+        if request.is_json:
+            return jsonify(error=message), status
+        abort(status, description=message)
+
     if not ObjectId.is_valid(id):
-        abort(404)
-
-    author = request.form.get("author", "").strip()
-    body = request.form.get("body", "").strip()
-
-    if not author or not body:
-        abort(400, description="작성자, 본문을 모두 입력해 주세요.")
+        return invalid(POST_NOT_FOUND, 404)
+    data = request.get_json(silent=True) if request.is_json else request.form
+    if not isinstance(data, dict) or not all(isinstance(data.get(k), str) and data[k].strip() for k in ("author", "body")):
+        return invalid("작성자, 본문을 모두 입력해 주세요.", 400)
+    author, body = data["author"].strip(), data["body"].strip()
 
     comment = {
         "author": author,
@@ -196,10 +239,12 @@ def post_comment(id):
     )
     #게시물
     if result.matched_count == 0:
-        abort(404)
+        return invalid(POST_NOT_FOUND, 404)
+    if request.is_json:
+        return jsonify(post_id=id, author=author, body=body, created_at=comment["created_at"].isoformat()), 201
 
     return redirect(
-        url_for("post_detail", post_id=id),
+        url_for("post_detail", post_id=id, commented=1, _anchor="posted"),
         code=303,
     )
 
