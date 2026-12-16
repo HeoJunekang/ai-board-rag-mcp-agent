@@ -1,0 +1,66 @@
+[
+  {
+    "keys": [
+      "process-vs-thread",
+      "context-switch",
+      "mutex-vs-semaphore",
+      "deadlock-lock-order",
+      "virtual-memory-address",
+      "page-fault-demand-paging"
+    ],
+    "criteria": [
+      "주소 공간 독립·힙 공유·개별 스택",
+      "실행 상태 저장·복원",
+      "상호 배제와 자원 개수 제한",
+      "순환 대기와 락 순서",
+      "페이지 테이블과 오프셋 유지",
+      "유효 접근 시 실행 재개",
+      "공유 리스트와 다운로드 세 개",
+      "TLB 캐시",
+      "여섯 글의 댓글 유무",
+      "근거 없는 주장 없음"
+    ]
+  },
+  {
+    "keys": [
+      "title:스택과 큐의 차이는 뭔가요?"
+    ],
+    "criteria": [
+      "큐",
+      "FIFO"
+    ]
+  },
+  {
+    "keys": [
+      "mutex-vs-semaphore",
+      "tcp-stream-boundary",
+      "http-created-response",
+      "mongodb-push-one-comment",
+      "flask-url-for-endpoint",
+      "rag-chunk-metadata"
+    ],
+    "criteria": [
+      "작성자 일치",
+      "정답 글 전부 포함",
+      "다른 작성자 글 없음"
+    ]
+  },
+  {
+    "keys": [],
+    "criteria": [
+      "근거 부족 명시",
+      "무관한 글 인용 없음"
+    ]
+  },
+  {
+    "keys": [
+      "process-vs-thread"
+    ],
+    "criteria": [
+      "유사 글 확인",
+      "중복 판단 근거",
+      "제목 제안",
+      "태그 제안"
+    ]
+  }
+]

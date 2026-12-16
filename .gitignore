@@ -1,0 +1,11 @@
+.venv/
+.venv-mcp/
+mcp.log
+agent.jsonl
+experiments/results/
+.idea/
+__pycache__/
+.env
+.env.*
+!.env.example
+.DS_Store

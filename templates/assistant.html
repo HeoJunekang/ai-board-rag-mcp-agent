@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon, art, back %}
+{% block title %}AI 도우미{% endblock %}
+{% block layout %}assistant{% endblock %}
+{% block content %}
+<div class="trail">{{ back() }}</div>
+<section class="card stack">
+  <div class="lead"><div><h1>AI 도우미</h1><p class="muted">게시글과 댓글을 바탕으로 답변을 찾아요.</p></div>{{ art() }}</div>
+  <form id="question-form" class="stack" action="{{ url_for('ask_rag') }}" method="post">
+    <label>질문 방식
+      <select id="mode">
+        <option value="{{ url_for('ask_agent') }}" data-stage="agent">3단계 · RAG + MCP + Agent 반복</option>
+        <option value="{{ url_for('ask_agent') }}" data-stage="single">2단계 · RAG + MCP 한 번</option>
+        <option value="{{ url_for('ask_agent') }}" data-stage="rag">1단계 · RAG 검색</option>
+        <option value="{{ url_for('ask_rag') }}">기존 RAG 질의응답</option>
+        <option value="{{ url_for('ask_mcp') }}">Gemini가 도구 선택 (MCP)</option>
+      </select>
+    </label>
+    <textarea id="question" name="question" rows="4" required aria-label="게시판에 질문하기" placeholder="운영체제 태그가 붙은 글을 모두 찾아 본문과 댓글을 요약해 줘."></textarea>
+    <button class="btn primary">질문하기</button>
+  </form>
+  <p id="status" role="status"></p>
+</section>
+<section id="result" class="card stack" hidden>
+  <details id="trace" hidden open>
+    <summary>도구 실행 과정</summary>
+    <ol id="steps"></ol>
+    <small class="muted" id="stats"></small>
+  </details>
+  <h2>답변</h2><p class="body" id="answer"></p>
+  <div id="sources" hidden><h3>참고 게시글</h3><ul id="source-list"></ul></div>
+</section>
+  <script>
+    const trace = document.querySelector("#trace");
+    const steps = document.querySelector("#steps");
+    const stats = document.querySelector("#stats");
+    const form = document.querySelector("#question-form");
+    const mode = document.querySelector("#mode");
+    const question = document.querySelector("#question");
+    const submitButton = form.querySelector("button");
+    const status = document.querySelector("#status");
+    const result = document.querySelector("#result");
+    const answer = document.querySelector("#answer");
+    const sources = document.querySelector("#sources");
+    const sourceList = document.querySelector("#source-list");
+
+    mode.addEventListener("change", () => {
+      question.placeholder = mode.selectedOptions[0].dataset.stage
+        ? "운영체제 태그가 붙은 글을 모두 찾아 본문과 댓글을 요약해 줘."
+        : "자료구조 태그가 붙은 글을 찾아줘";
+      result.hidden = true;
+      status.textContent = "";
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const questionText = question.value.trim();
+      if (!questionText) {
+        status.textContent = "질문을 입력해 주세요.";
+        question.focus();
+        return;
+      }
+
+      submitButton.disabled = true;
+      mode.disabled = true;
+      result.hidden = true;
+      const stage = mode.selectedOptions[0].dataset.stage;
+      status.textContent = stage === "agent"
+        ? "게시글을 찾고 필요한 본문과 댓글을 차례로 확인하고 있어요."
+        : "Gemini가 요청을 확인하고 있어요.";
+
+      try {
+        const response = await fetch(mode.value, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: questionText, stage }),
+        });
+        const data = await response.json();
+
+        if (!response.ok && !data.answer) {
+          status.textContent = data.error || "답변을 받지 못했어요.";
+          return;
+        }
+
+        trace.hidden = !data.trace;
+        steps.replaceChildren();
+        for (const step of data.trace || []) {
+          const item = document.createElement("li");
+          item.textContent = step.name + (step.origin === "guard" ? " (누락 보완)" : "") + (step.status === "error" ? " 실패" : "") +
+            " · 발견 " + step.found + "건 · 전체 자료 확보 " + step.full + "건";
+          steps.append(item);
+        }
+        if (data.metrics) {
+          const m = data.metrics;
+          stats.textContent = "전체 " + (m.elapsed_ms / 1000).toFixed(2) + "초 · MCP " +
+            m.tool_calls + "회 · Gemini API " + m.api_calls + "회 (임베딩 포함)";
+        }
+        answer.textContent = data.answer;
+        sourceList.replaceChildren();
+        const citations = data.sources || [];
+        for (const source of citations) {
+          const item = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = source.url;
+          link.textContent = "[" + source.number + "] " + source.title + " · " + source.post_id;
+          item.append(link);
+          sourceList.append(item);
+        }
+
+        sources.hidden = citations.length === 0;
+        result.hidden = false;
+        status.textContent = data.tool ? "사용한 도구 · " + data.tool : "답변이 준비됐어요.";
+        if (data.tools) status.textContent = "사용한 도구 · " + data.tools.join(" → ");
+        if (data.warning && !data.tools) status.textContent += " — " + data.warning;
+        if (!response.ok) status.textContent = data.error;
+      } catch (error) {
+        status.textContent = "답변을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
+      } finally {
+        mode.disabled = false;
+        submitButton.disabled = false;
+      }
+    });
+  </script>
+{% endblock %}
