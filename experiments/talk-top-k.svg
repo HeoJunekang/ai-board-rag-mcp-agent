@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="290" viewBox="0 0 1000 290" role="img" aria-labelledby="title desc">
+<title id="title">상위 몇 개를 읽을까?</title><desc id="desc">검색 범위를 넓히면 근거 확보율은 높아지고 정밀도는 낮아졌다. 근거 확보율 75%를 넘는 후보 중 K가 3일 때 평균 F1이 가장 높았다.</desc>
+<rect width="100%" height="100%" fill="#f4f7fa" rx="16"/>
+<g font-family="Apple SD Gothic Neo, Pretendard, Malgun Gothic, Noto Sans KR, sans-serif">
+<text x="30" y="38" font-size="20" font-weight="700" fill="#415c6b" text-anchor="start">가져온 글</text>
+<text x="193" y="38" font-size="22" font-weight="700" fill="#006754" text-anchor="start">근거 확보율</text>
+<text x="536" y="38" font-size="22" font-weight="700" fill="#2556a3" text-anchor="start">검색 정밀도</text>
+<text x="912" y="38" font-size="20" font-weight="700" fill="#415c6b" text-anchor="middle">평균 F1</text>
+<text x="36" y="85" font-size="24" font-weight="700" fill="#142e41" text-anchor="start">1개</text>
+<rect x="193" y="67" width="205" height="18" fill="#d5dfe7" rx="5"/>
+<rect x="193" y="67" width="138.19" height="18" fill="#006754" rx="5"/>
+<text x="487" y="85" font-size="22" font-weight="700" fill="#006754" text-anchor="end">67.4%</text>
+<rect x="536" y="67" width="205" height="18" fill="#d5dfe7" rx="5"/>
+<rect x="536" y="67" width="205.0" height="18" fill="#2556a3" rx="5"/>
+<text x="830" y="85" font-size="22" font-weight="700" fill="#2556a3" text-anchor="end">100.0%</text>
+<text x="912" y="85" font-size="22" font-weight="700" fill="#142e41" text-anchor="middle">70.2%</text>
+<rect x="13" y="108" width="974" height="54" fill="#dcefe9" rx="10"/>
+<text x="36" y="144" font-size="24" font-weight="700" fill="#142e41" text-anchor="start">3개</text>
+<rect x="89" y="119" width="64" height="31" fill="#006754" rx="15"/>
+<text x="121" y="141" font-size="17" font-weight="700" fill="white" text-anchor="middle">선택</text>
+<rect x="193" y="126" width="205" height="18" fill="#d5dfe7" rx="5"/>
+<rect x="193" y="126" width="188.3" height="18" fill="#006754" rx="5"/>
+<text x="487" y="144" font-size="22" font-weight="700" fill="#006754" text-anchor="end">91.9%</text>
+<rect x="536" y="126" width="205" height="18" fill="#d5dfe7" rx="5"/>
+<rect x="536" y="126" width="113.89" height="18" fill="#2556a3" rx="5"/>
+<text x="830" y="144" font-size="22" font-weight="700" fill="#2556a3" text-anchor="end">55.6%</text>
+<text x="912" y="144" font-size="22" font-weight="700" fill="#142e41" text-anchor="middle">63.0%</text>
+<text x="36" y="203" font-size="24" font-weight="700" fill="#142e41" text-anchor="start">5개</text>
+<rect x="193" y="185" width="205" height="18" fill="#d5dfe7" rx="5"/>
+<rect x="193" y="185" width="200.44" height="18" fill="#006754" rx="5"/>
+<text x="487" y="203" font-size="22" font-weight="700" fill="#006754" text-anchor="end">97.8%</text>
+<rect x="536" y="185" width="205" height="18" fill="#d5dfe7" rx="5"/>
+<rect x="536" y="185" width="82.0" height="18" fill="#2556a3" rx="5"/>
+<text x="830" y="203" font-size="22" font-weight="700" fill="#2556a3" text-anchor="end">40.0%</text>
+<text x="912" y="203" font-size="22" font-weight="700" fill="#142e41" text-anchor="middle">51.9%</text>
+<rect x="30" y="232" width="940" height="1" fill="#cbd8dd" rx="0"/>
+<text x="30" y="266" font-size="20" font-weight="500" fill="#415c6b" text-anchor="start">근거 확보율은 필요한 사실 중 근거를 찾은 비율, 정밀도는 가져온 글 중 관련 글의 비율이다.</text>
+</g></svg>

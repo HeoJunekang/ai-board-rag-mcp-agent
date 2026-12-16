@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="324" viewBox="0 0 1000 324" role="img" aria-labelledby="title desc">
+<title id="title">두 글에서 네 글로</title><desc id="desc">코드가 태그로 검색해 대상 글을 확인하고 모델이 TLB 글과 주소 변환 글을 차례로 요청했다. 검색 3위는 태그가 달라서 집계에서 빠졌다.</desc>
+<rect width="100%" height="100%" fill="#f4f7fa" rx="16"/>
+<g font-family="Apple SD Gothic Neo, Pretendard, Malgun Gothic, Noto Sans KR, sans-serif">
+<text x="27" y="40" font-size="19" font-weight="700" fill="#415c6b" text-anchor="start">실행 주체</text>
+<text x="167" y="40" font-size="19" font-weight="700" fill="#415c6b" text-anchor="start">실제 실행</text>
+<text x="445" y="40" font-size="19" font-weight="700" fill="#415c6b" text-anchor="middle">전환 비용</text>
+<text x="578" y="40" font-size="19" font-weight="700" fill="#415c6b" text-anchor="middle">모의 실험</text>
+<text x="711" y="40" font-size="19" font-weight="700" fill="#415c6b" text-anchor="middle">TLB</text>
+<text x="844" y="40" font-size="19" font-weight="700" fill="#415c6b" text-anchor="middle">주소 변환</text>
+<text x="951" y="40" font-size="19" font-weight="700" fill="#415c6b" text-anchor="middle">확보</text>
+<rect x="23" y="56" width="954" height="1" fill="#ccd8e2" rx="0"/>
+<rect x="25" y="66" width="110" height="39" fill="#dfebfc" rx="8"/>
+<text x="80" y="93" font-size="19" font-weight="700" fill="#2556a3" text-anchor="middle">앱</text>
+<text x="167" y="94" font-size="21" font-weight="600" fill="#142e41" text-anchor="start">상위 3개 검색</text>
+<rect x="385" y="65" width="120" height="41" fill="#dcefe9" rx="7"/>
+<text x="445" y="93" font-size="19" font-weight="700" fill="#006754" text-anchor="middle">읽음</text>
+<rect x="518" y="65" width="120" height="41" fill="#dcefe9" rx="7"/>
+<text x="578" y="93" font-size="19" font-weight="700" fill="#006754" text-anchor="middle">읽음</text>
+<rect x="651" y="65" width="120" height="41" fill="#e6ebf1" rx="7"/>
+<text x="711" y="93" font-size="19" font-weight="700" fill="#566876" text-anchor="middle">?</text>
+<rect x="784" y="65" width="120" height="41" fill="#e6ebf1" rx="7"/>
+<text x="844" y="93" font-size="19" font-weight="700" fill="#566876" text-anchor="middle">?</text>
+<text x="951" y="94" font-size="22" font-weight="700" fill="#142e41" text-anchor="middle">2/4</text>
+<rect x="25" y="119" width="110" height="39" fill="#ffead3" rx="8"/>
+<text x="80" y="146" font-size="19" font-weight="700" fill="#994908" text-anchor="middle">가드레일</text>
+<text x="167" y="147" font-size="21" font-weight="600" fill="#142e41" text-anchor="start">태그 목록 확인</text>
+<rect x="385" y="118" width="120" height="41" fill="#dcefe9" rx="7"/>
+<text x="445" y="146" font-size="19" font-weight="700" fill="#006754" text-anchor="middle">읽음</text>
+<rect x="518" y="118" width="120" height="41" fill="#dcefe9" rx="7"/>
+<text x="578" y="146" font-size="19" font-weight="700" fill="#006754" text-anchor="middle">읽음</text>
+<rect x="651" y="118" width="120" height="41" fill="#ffead3" rx="7"/>
+<text x="711" y="146" font-size="19" font-weight="700" fill="#994908" text-anchor="middle">제목만</text>
+<rect x="784" y="118" width="120" height="41" fill="#ffead3" rx="7"/>
+<text x="844" y="146" font-size="19" font-weight="700" fill="#994908" text-anchor="middle">제목만</text>
+<text x="951" y="147" font-size="22" font-weight="700" fill="#142e41" text-anchor="middle">2/4</text>
+<rect x="25" y="172" width="110" height="39" fill="#ddf0eb" rx="8"/>
+<text x="80" y="199" font-size="19" font-weight="700" fill="#006754" text-anchor="middle">모델</text>
+<text x="167" y="200" font-size="21" font-weight="600" fill="#142e41" text-anchor="start">TLB 글 요청</text>
+<rect x="385" y="171" width="120" height="41" fill="#dcefe9" rx="7"/>
+<text x="445" y="199" font-size="19" font-weight="700" fill="#006754" text-anchor="middle">읽음</text>
+<rect x="518" y="171" width="120" height="41" fill="#dcefe9" rx="7"/>
+<text x="578" y="199" font-size="19" font-weight="700" fill="#006754" text-anchor="middle">읽음</text>
+<rect x="651" y="171" width="120" height="41" fill="#006754" rx="7"/>
+<text x="711" y="199" font-size="19" font-weight="700" fill="white" text-anchor="middle">읽음</text>
+<rect x="784" y="171" width="120" height="41" fill="#ffead3" rx="7"/>
+<text x="844" y="199" font-size="19" font-weight="700" fill="#994908" text-anchor="middle">제목만</text>
+<text x="951" y="200" font-size="22" font-weight="700" fill="#142e41" text-anchor="middle">3/4</text>
+<rect x="25" y="225" width="110" height="39" fill="#ddf0eb" rx="8"/>
+<text x="80" y="252" font-size="19" font-weight="700" fill="#006754" text-anchor="middle">모델</text>
+<text x="167" y="253" font-size="21" font-weight="600" fill="#142e41" text-anchor="start">주소 변환 글 요청</text>
+<rect x="385" y="224" width="120" height="41" fill="#dcefe9" rx="7"/>
+<text x="445" y="252" font-size="19" font-weight="700" fill="#006754" text-anchor="middle">읽음</text>
+<rect x="518" y="224" width="120" height="41" fill="#dcefe9" rx="7"/>
+<text x="578" y="252" font-size="19" font-weight="700" fill="#006754" text-anchor="middle">읽음</text>
+<rect x="651" y="224" width="120" height="41" fill="#dcefe9" rx="7"/>
+<text x="711" y="252" font-size="19" font-weight="700" fill="#006754" text-anchor="middle">읽음</text>
+<rect x="784" y="224" width="120" height="41" fill="#006754" rx="7"/>
+<text x="844" y="252" font-size="19" font-weight="700" fill="white" text-anchor="middle">읽음</text>
+<text x="951" y="253" font-size="22" font-weight="700" fill="#006754" text-anchor="middle">4/4</text>
+<text x="27" y="301" font-size="19" font-weight="500" fill="#415c6b" text-anchor="start">태그 검색 전에는 남은 글의 존재를 몰랐다. 목록을 확인한 뒤에야 읽지 않은 두 글의 ID가 생겼다.</text>
+</g></svg>
