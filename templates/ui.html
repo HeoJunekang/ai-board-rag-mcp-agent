@@ -1,0 +1,17 @@
+{% macro icon(name) -%}
+{% set paths = {
+'search':'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0ZM15.5 15.5 21 21',
+'back':'M20 12H4m7-7-7 7 7 7','next':'M4 12h16m-7-7 7 7-7 7',
+'right':'m9 6 6 6-6 6','down':'m6 9 6 6 6-6',
+'chat':'M4 4h16v13H8l-4 3Z','edit':'M4 16 16 4l4 4L8 20H4Zm10-10 4 4',
+'bookmark':'M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4Z',
+'check':'M4 12l5 5L20 6','ai':'m10 6 2.1 5.9L18 14l-5.9 2.1L10 22l-2.1-5.9L2 14l5.9-2.1ZM18 2l1.1 2.9L22 6l-2.9 1.1L18 10l-1.1-2.9L14 6l2.9-1.1Z'
+} %}
+<svg class="icon {{ name }}" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="{{ paths[name] }}"/></svg>
+{%- endmacro %}
+{% macro art() -%}
+<div class="art" aria-hidden="true"><span class="bubble rear"><i></i></span><span class="bubble front"><i></i></span><span class="star"></span><span class="star small"></span></div>
+{%- endmacro %}
+{% macro back() -%}
+<a class="backlink" href="/">{{ icon('back') }}게시판</a>
+{%- endmacro %}

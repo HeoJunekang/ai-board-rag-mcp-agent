@@ -1,11 +1,43 @@
-<h1>글쓰기</h1>
-
-<form action="/posts" method="post">
-  <p><label>제목 <input name="title" required></label></p>
-  <p><label>작성자 <input name="author" required></label></p>
-  <p><label>본문 <textarea name="body" required></textarea></label></p>
-  <p><label>태그 <input name="tags" placeholder="Flask, MongoDB"></label></p>
-  <button type="submit">저장</button>
-</form>
-
-<a href="/">목록으로 돌아가기</a>
+{% extends "base.html" %}
+{% from "ui.html" import icon, art, back %}
+{% block title %}질문 쓰기{% endblock %}
+{% block layout %}editor{% endblock %}
+{% block content %}
+<div class="trail">{{ back() }}<button id="return" hidden>{{ icon('back') }}질문 수정</button><span id="ready" hidden>{{ icon('check') }} 점검 완료</span></div>
+<div class="grid">
+  <form class="card compose stack" id="draft" method="post" action="{{ url_for('create_post') }}">
+    <h1>어떤 점이 궁금한가요?</h1>
+    <div class="byline"><span class="avatar">나</span><input name="author" aria-label="작성자" placeholder="작성자 이름" maxlength="40" required>
+      <small id="autosave" class="muted"></small>
+    </div>
+    <label>제목<textarea name="title" placeholder="질문의 핵심을 한 줄로 적어 주세요" rows="1" maxlength="150" required></textarea></label>
+    <label class="content-field">내용<textarea name="body" rows="6" placeholder="어디까지 이해했고 어느 부분이 헷갈리는지 적어 주세요." required maxlength="20000"></textarea></label>
+    <div class="tagbox"><div id="tags"></div><input name="tags" aria-label="태그 (쉼표로 구분)" placeholder="＋ 태그 추가" autocomplete="off"></div>
+    <p role="status" id="notice"></p>
+    <div class="editor-actions actions">
+      <div><strong>{{ icon('ai') }}먼저 비슷한 질문을 찾아볼까요?</strong><p class="muted">제목과 태그도 함께 추천해 드려요.</p></div>
+      <button type="submit" class="btn gray">바로 등록</button>
+      <button type="button" id="review" class="btn primary">AI로 점검하기</button>
+    </div>
+    <div class="review-actions actions" hidden>
+      <button type="button" class="btn gray" id="revise">다시 쓰기</button>
+      <button type="submit" class="btn light grow" id="publish">새 질문으로 등록하기</button>
+    </div>
+  </form>
+  <aside id="review-panel" hidden aria-live="polite">
+    <section class="card stack">
+      <div class="lead"><div><b id="verdict"></b><h2 id="action-title" tabindex="-1"></h2></div>{{ art() }}</div>
+      <p id="reason"></p>
+      <div id="refs"></div>
+      <a class="btn primary" id="reply">기존 글에 댓글 쓰기</a>
+    </section>
+    <section class="card stack">
+      <h2>새 글로 올리고 싶다면</h2>
+      <p id="proposal"></p>
+      <div class="actions"><div id="proposed-tags"></div><button type="button" class="btn gray" id="apply">제목과 태그 적용</button></div>
+      <small id="tools"></small>
+    </section>
+  </aside>
+</div>
+<script defer src="{{ url_for('static',filename='draft.js') }}"></script>
+{% endblock %}
