@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>게시판 도우미 실험 · 답변과 근거 비교</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:clamp(16px,4vw,60px);max-width:1280px;background:#f4f7f6;color:#193534;font:16px/1.65 system-ui,-apple-system,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+a{color:#18599c}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(23px,3.5vw,38px);letter-spacing:-.06em}h2{font-size:21px}h3{font-size:16px}strong{color:#156552}header{margin-bottom:24px}small{font-size:14px;color:#486461}
+nav{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:18px 0}label:first-child{flex:1 1 440px;min-width:0}
+select,button{padding:10px 13px;font:inherit;background:white;color:inherit;border-radius:10px;border:1px solid #bbcfc9;cursor:pointer}
+select{display:block;width:100%}button[aria-pressed=true]{background:#105e4b;color:white;border-color:#105e4b}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #c3671c}article,.box{padding:22px;border:1px solid #dbe6e2;border-radius:16px;background:white;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0}.grid button{text-align:left;font-size:15px;padding:14px}.grid b{display:block;font-size:23px;margin-top:8px}
+details{padding:12px 0;border-top:1px solid #e5efea}summary{cursor:pointer;color:#235991;font-weight:600}pre{font:inherit;white-space:pre-wrap}ul,ol{padding-left:24px}.fine{font-size:14px;color:#486461}#quote{margin:12px 0 0;font-size:20px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}article,.box{padding:16px}.grid button{font-size:14px}#quote{font-size:17px}}
+</style>
+<header><strong>정글노트　/　실험 기록</strong><h1>근거가 더 필요할 때, 무엇이 달라졌을까?</h1>
+<small>저장한 실제 응답을 읽는 화면입니다. 질문을 고르고 단계를 눌러 원문과 판단을 확인하세요. API를 호출하지 않습니다.</small></header>
+<section class="box"><nav><label>질문<select id="q"></select></label></nav>
+<h2 id="quote"></h2></section>
+<div class="grid" id="stages"></div>
+<p class="fine">카드는 첫 질문에서 댓글 수치와 출처 충족 여부를, 두 번째 질문에서 실제로 인용한 대상 글 수를 표시합니다. 시간은 모델 요청에 걸린 시간의 합계입니다.</p>
+<main id="answer" aria-live="polite"></main>
+<script type="application/json" id="data">__OBSERVATIONS__</script>
+<script>
+const {questions,labels,stages,rows}=JSON.parse(document.getElementById("data").textContent);
+const el=id=>document.getElementById(id), question=el("q");
+
+const add=(root,tag,value)=>{const e=document.createElement(tag);e.textContent=value;root.append(e);return e};
+const detail=(root,title)=>{const d=add(root,"details","");add(d,"summary",title);return d};
+Object.keys(questions).forEach(k=>question.add(new Option(k+"　"+questions[k],k)));
+let stage="rag";
+function show(){
+ const q=question.value, bar=el("stages"), output=el("answer");
+ el("quote").textContent=questions[q];
+ bar.replaceChildren();output.replaceChildren();
+ const list=rows.filter(r=>r.q===q);
+ for(const [i,id] of stages.entries()){
+   const row=list.find(r=>r.stage===id),b=add(bar,"button",labels[i]);
+   b.setAttribute("aria-pressed",stage===id);
+   add(b,"b",row?.badge||"—");
+   add(b,"span",row?(row.metrics.model_ms/1000).toFixed(2)+"초 · MCP "+row.metrics.tool_calls+"회":"응답 없음");
+   b.onclick=()=>{stage=id;show();bar.children[i].focus()};
+ }
+ const r=list.find(r=>r.stage===stage), article=add(output,"article","");
+ if(!r){add(article,"p","이 회차에 저장된 응답이 없습니다.");return}
+ add(article,"h2",labels[stages.indexOf(stage)]+"　·　"+r.model);
+ add(article,"p",r.summary);
+ add(article,"strong",r.tools.join(" → ")||"도구 호출 없음");
+ add(article,"pre",r.answer);
+ if(r.warnings?.length)add(article,"p",r.warnings.join(" · "));
+ const d=detail(article,"채점 항목과 판정");
+ {
+   add(d,"h3","자동 확인 항목");
+   const marks=r.marks;
+   for(const [j,a] of r.criteria.entries())add(d,"p",(marks?.[j]===1?"✓ ":marks?.[j]===0?"× ":"— ")+a);
+ }
+
+ const t=detail(article,"모델이 제안한 행동과 실제 도구 실행");
+ add(t,"p","첫 계획은 제안으로 기록합니다. 공통 검색 이후 모델이 다시 판단한 결과와 실제 호출을 함께 확인하세요.");
+ for(const p of r.decisions){
+   add(t,"strong",p.action+"　"+(p.kind==="plan"?"계획":p.sufficient?"충분":"부족"));
+   add(t,"p",p.reason);if(p.missing?.length)add(t,"p","더 필요한 내용 · "+p.missing.join(" / "));
+ }
+ for(const step of r.trace)add(t,"p",step.origin+" → "+step.name+" · "+step.status+" · 확보한 원문 "+step.full+"건");
+ for(const warning of r.guards)add(t,"p","가드레일 · "+warning);
+ for(const [j,doc] of r.docs.entries()){
+   const source=detail(article,"["+(j+1)+"] "+doc.title);
+   add(source,"small",doc.id);
+   add(source,"pre",doc.text||doc.body||doc.summary||"제목만 확보");
+   for(const c of doc.comments||[])add(source,"p","댓글 · "+c.body);
+ }
+}
+question.onchange=show;show();
+</script></html>

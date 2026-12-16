@@ -9,7 +9,8 @@
   <form id="question-form" class="stack" action="{{ url_for('ask_rag') }}" method="post">
     <label>질문 방식
       <select id="mode">
-        <option value="{{ url_for('ask_agent') }}" data-stage="agent">3단계 · RAG + MCP + Agent 반복</option>
+        <option value="{{ url_for('ask_agent') }}" data-stage="adaptive">자율 Agent · 검색 선택과 근거 검증</option>
+        <option value="{{ url_for('ask_agent') }}" data-stage="agent" selected>3단계 · RAG + MCP + Agent 반복</option>
         <option value="{{ url_for('ask_agent') }}" data-stage="single">2단계 · RAG + MCP 한 번</option>
         <option value="{{ url_for('ask_agent') }}" data-stage="rag">1단계 · RAG 검색</option>
         <option value="{{ url_for('ask_rag') }}">기존 RAG 질의응답</option>
@@ -26,6 +27,11 @@
     <summary>도구 실행 과정</summary>
     <ol id="steps"></ol>
     <small class="muted" id="stats"></small>
+    <div id="decisions" hidden>
+      <h3>모델이 제안한 다음 행동</h3>
+      <ol id="decisions-list"></ol>
+      <small class="muted" id="guards"></small>
+    </div>
   </details>
   <h2>답변</h2><p class="body" id="answer"></p>
   <div id="sources" hidden><h3>참고 게시글</h3><ul id="source-list"></ul></div>
@@ -65,7 +71,7 @@
       mode.disabled = true;
       result.hidden = true;
       const stage = mode.selectedOptions[0].dataset.stage;
-      status.textContent = stage === "agent"
+      status.textContent = stage === "agent" || stage === "adaptive"
         ? "게시글을 찾고 필요한 본문과 댓글을 차례로 확인하고 있어요."
         : "Gemini가 요청을 확인하고 있어요.";
 
@@ -95,6 +101,16 @@
           stats.textContent = "전체 " + (m.elapsed_ms / 1000).toFixed(2) + "초 · MCP " +
             m.tool_calls + "회 · Gemini API " + m.api_calls + "회 (임베딩 포함)";
         }
+        const decisions = document.querySelector("#decisions");
+        const proposals = document.querySelector("#decisions-list");
+        decisions.hidden = !data.decisions;
+        proposals.replaceChildren();
+        for (const decision of data.decisions || []) {
+          const li = document.createElement("li");
+          li.textContent = decision.action + " · " + decision.reason;
+          proposals.append(li);
+        }
+        document.querySelector("#guards").textContent = "가드레일 점검 사항 " + (data.guard_count || 0) + "건";
         answer.textContent = data.answer;
         sourceList.replaceChildren();
         const citations = data.sources || [];
@@ -111,7 +127,7 @@
         result.hidden = false;
         status.textContent = data.tool ? "사용한 도구 · " + data.tool : "답변이 준비됐어요.";
         if (data.tools) status.textContent = "사용한 도구 · " + data.tools.join(" → ");
-        if (data.warning && !data.tools) status.textContent += " — " + data.warning;
+        if (data.warning && (!data.tools || data.decisions)) status.textContent += " — " + data.warning;
         if (!response.ok) status.textContent = data.error;
       } catch (error) {
         status.textContent = "답변을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";

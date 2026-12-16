@@ -342,17 +342,16 @@ seed_posts = [
     },
 ]
 
-with MongoClient(os.environ["MONGODB_URI"], serverSelectionTimeoutMS=5000) as client:
-    posts = client["board"]["posts"]
-    print(client.admin.command("ping"))
 
-    for seed_post in seed_posts:
-        result = posts.update_one(
-            {"seed_key": seed_post["seed_key"]},
-            {"$setOnInsert": seed_post},
-            upsert=True,
-        )
-        print("새로 저장한 글 ID", result.upserted_id)
+if __name__ == "__main__":
+    with MongoClient(os.environ["MONGODB_URI"], serverSelectionTimeoutMS=5000) as client:
+        posts = client["board"]["posts"]
+        print(client.admin.command("ping"))
 
-
-
+        for seed_post in seed_posts:
+            result = posts.update_one(
+                {"seed_key": seed_post["seed_key"]},
+                {"$setOnInsert": seed_post},
+                upsert=True,
+            )
+            print("새로 저장한 글 ID", result.upserted_id)
