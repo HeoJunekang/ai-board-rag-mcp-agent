@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="419" viewBox="0 0 1040 419" role="img" aria-labelledby="title desc">
+<title id="title">세 단계의 품질과 응답 시간 중앙값</title>
+<desc id="desc">RAG 6점 7.40초, MCP 한 번 추가 4점 8.66초, Agent 반복 추가 10점 19.12초. 각각 영점부터 시작한다.</desc>
+<rect x="0" y="0" width="1040" height="419" rx="18" fill="#F4F8F7"/>
+<g font-family="Arial, Apple SD Gothic Neo, Pretendard, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+<text x="30" y="49" font-size="29" font-weight="700" fill="#112F36" text-anchor="start">답변 품질과 응답 시간</text>
+<text x="1010" y="46" font-size="20" font-weight="550" fill="#4B6069" text-anchor="end">수정 전  ·  대표 질문 각 3회 중앙값</text>
+<path d="M30 73L1010 73" stroke="#D9E4E3" stroke-width="1.5" fill="none"/>
+<text x="235" y="111" font-size="21" font-weight="700" fill="#076452" text-anchor="start">답변 품질</text>
+<text x="555" y="111" font-size="17" font-weight="500" fill="#4B6069" text-anchor="end">10점 만점</text>
+<text x="642" y="111" font-size="21" font-weight="700" fill="#2357A0" text-anchor="start">응답 시간</text>
+<text x="1005" y="111" font-size="17" font-weight="500" fill="#4B6069" text-anchor="end">단위  초</text>
+<text x="31" y="167" font-size="22" font-weight="700" fill="#112F36" text-anchor="start">RAG</text>
+<rect x="235" y="140" width="259" height="35" rx="5" fill="#DAE9E5"/>
+<rect x="235" y="140" width="155.39999999999998" height="35" rx="5" fill="#0B7560"/>
+<text x="555" y="167" font-size="22" font-weight="700" fill="#076452" text-anchor="end">6점</text>
+<rect x="642" y="140" width="269" height="35" rx="5" fill="#E0E8F5"/>
+<rect x="642" y="140" width="99.53" height="35" rx="5" fill="#2357A0"/>
+<text x="1005" y="167" font-size="22" font-weight="700" fill="#2357A0" text-anchor="end">7.40초</text>
+<text x="31" y="236" font-size="22" font-weight="700" fill="#112F36" text-anchor="start">+ MCP</text>
+<rect x="235" y="209" width="259" height="35" rx="5" fill="#DAE9E5"/>
+<rect x="235" y="209" width="103.6" height="35" rx="5" fill="#0B7560"/>
+<text x="555" y="236" font-size="22" font-weight="700" fill="#076452" text-anchor="end">4점</text>
+<rect x="642" y="209" width="269" height="35" rx="5" fill="#E0E8F5"/>
+<rect x="642" y="209" width="116.477" height="35" rx="5" fill="#2357A0"/>
+<text x="1005" y="236" font-size="22" font-weight="700" fill="#2357A0" text-anchor="end">8.66초</text>
+<text x="31" y="305" font-size="22" font-weight="700" fill="#112F36" text-anchor="start">+ Agent Loop</text>
+<rect x="235" y="278" width="259" height="35" rx="5" fill="#DAE9E5"/>
+<rect x="235" y="278" width="259" height="35" rx="5" fill="#0B7560"/>
+<text x="555" y="305" font-size="22" font-weight="700" fill="#076452" text-anchor="end">10점</text>
+<rect x="642" y="278" width="269" height="35" rx="5" fill="#E0E8F5"/>
+<rect x="642" y="278" width="257.16400000000004" height="35" rx="5" fill="#2357A0"/>
+<text x="1005" y="305" font-size="22" font-weight="700" fill="#2357A0" text-anchor="end">19.12초</text>
+<path d="M30 348L1010 348" stroke="#D9E4E3" stroke-width="1.5" fill="none"/>
+<text x="30" y="389" font-size="19" font-weight="600" fill="#4B6069" text-anchor="start">RAG에서 반복 단계까지</text>
+<text x="285" y="390" font-size="24" font-weight="700" fill="#076452" text-anchor="start">품질  +4점</text>
+<text x="640" y="390" font-size="24" font-weight="700" fill="#2357A0" text-anchor="start">시간  +11.72초</text>
+</g>
+</svg>

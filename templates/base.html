@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}학습 게시판{% endblock %} · 정글노트</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='board.css') }}">
+  <script defer src="{{ url_for('static', filename='board.js') }}"></script>
+</head>
+<body>
+<header>
+  <nav class="wrap">
+    <a class="brand" href="{{ url_for('home') }}"><span class="leaf" aria-hidden="true"><i></i></span>정글노트</a>
+    <a href="/" data-tab="board">학습 게시판</a>
+    <a href="{{ url_for('assistant_page') }}" data-tab="ai">AI 도우미</a>
+    <a href="/?view=mine" data-tab="mine">내가 쓴 글</a>
+    <button type="button" class="avatar" id="profile" aria-label="작성자 이름 설정">나</button>
+  </nav>
+</header>
+<main class="wrap {% block layout %}{% endblock %}">{% block content %}{% endblock %}</main>
+<dialog id="account" aria-labelledby="account-title">
+  <form method="dialog" class="stack">
+    <h2 id="account-title">작성자 이름</h2>
+    <p class="muted">이 브라우저에 이름을 기억해요. 내 글과 댓글은 같은 이름을 기준으로 표시해요.</p>
+    <input aria-label="작성자 이름" name="name" placeholder="이름을 입력해 주세요" maxlength="40" autofocus>
+    <div class="actions"><button value="cancel" class="btn gray">취소</button><button value="save" class="btn primary">저장</button></div>
+  </form>
+</dialog>
+</body>
+</html>

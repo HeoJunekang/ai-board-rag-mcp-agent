@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon, art, back %}
+{% block layout %}board{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 id="view-heading">학습 게시판</h1>
+  <label class="search">{{ icon('search') }}<input type="search" id="query" aria-label="게시글 검색" placeholder="궁금한 내용을 검색해 보세요"></label>
+  <a class="btn primary" href="{{ url_for('new_post') }}">질문 쓰기</a>
+</div>
+<div class="grid">
+  <section class="card feed" aria-label="게시글 목록">
+    <div class="filters">
+      <div class="tabs">
+        <button aria-pressed="true" data-tag="">전체</button>
+        {% for topic in ['운영체제','네트워크','알고리즘','AI'] %}
+        <button data-tag="{{ topic }}" aria-pressed="false">{{ topic }}</button>
+        {% endfor %}
+      </div>
+      <label class="sort">{{ icon('down') }}
+        <select id="order" aria-label="정렬"><option value="new">최신순</option><option value="old">오래된순</option><option value="comments">댓글순</option></select>
+      </label>
+    </div>
+    <ul id="posts">
+    {% for post in posts %}
+      {% set tags = post.get('tags') or [] %}
+      {% set comments = post.get('comments') or [] %}
+      {% set author = post.get('author') or '익명' %}
+      <li data-id="{{ post._id }}" data-author="{{ author }}" data-tags='{{ tags|tojson }}'
+          data-commenters='{{ comments|map(attribute="author",default="")|list|tojson }}' data-comments="{{ comments|length }}">
+        <a class="thread" href="{{ url_for('post_detail', post_id=post._id) }}">
+          <div>
+            <h2>{{ post.title }}</h2>
+            <div class="meta">
+              {% for tag in tags %}<span class="chip">{{ tag }}</span>{% endfor %}
+              <span>{{ author }}</span><span>·</span><time>{{ post.display_date or "날짜 미상" }}</time>
+            </div>
+          </div>
+          <span class="count" aria-label="댓글 {{ comments|length }}개">{{ icon('chat') }}{{ comments|length }}</span>{{ icon('right') }}
+        </a>
+      </li>
+    {% endfor %}
+    </ul>
+    <p class="empty" id="empty" hidden role="status"></p>
+    <div class="pagination" hidden><button id="prev" aria-label="이전 페이지">{{ icon('back') }}</button><span id="page" aria-live="polite"></span><button id="next" aria-label="다음 페이지">{{ icon('next') }}</button></div>
+  </section>
+  <aside>
+    <section class="card promo">
+      {{ art() }}
+      <h2>이미 올라온 질문인지<br>AI가 확인해 드려요</h2>
+      <p>질문을 쓰면 비슷한 글과 댓글을 찾아요.</p>
+      <a class="btn light" href="/posts/new">질문 쓰고 확인하기</a>
+    </section>
+    <section class="card activity">
+      <h2>내 학습</h2>
+      <a href="/posts/new">{{ icon('edit') }}작성 중인 질문<b id="draft-count">0</b>{{ icon('right') }}</a>
+      <a href="/?view=saved">{{ icon('bookmark') }}저장한 글<b id="saved-count">0</b>{{ icon('right') }}</a>
+      <a href="/?view=comments">{{ icon('chat') }}내 댓글<b id="comment-count">0</b>{{ icon('right') }}</a>
+    </section>
+  </aside>
+</div>
+{% endblock %}

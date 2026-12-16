@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="480" viewBox="0 0 1040 480" role="img" aria-labelledby="title desc">
+<title id="title">세 단계가 확보한 여섯 글의 근거</title>
+<desc id="desc">RAG로 본문 세 건을 얻었다. 조건 검색으로 나머지 세 건의 제목을 찾았다. 반복 후에는 여섯 글의 본문을 모두 얻었다.</desc>
+<rect x="0" y="0" width="1040" height="480" rx="18" fill="#F4F8F7"/>
+<g font-family="Arial, Apple SD Gothic Neo, Pretendard, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+<rect x="0" y="0" width="1040" height="74" rx="16" fill="#112F36"/>
+<rect x="0" y="48" width="1040" height="26" rx="0" fill="#112F36"/>
+<text x="30" y="47" font-size="28" font-weight="700" fill="white" text-anchor="start">운영체제 글 6건</text>
+<text x="1008" y="45" font-size="19" font-weight="500" fill="#D4ECE5" text-anchor="end">수정 후  ·  같은 질문을 단계별로 한 번씩 실행</text>
+<text x="294" y="109" font-size="19" font-weight="650" fill="#112F36" text-anchor="middle">뮤텍스</text>
+<text x="294" y="133" font-size="19" font-weight="650" fill="#112F36" text-anchor="middle">세마포어</text>
+<text x="407" y="109" font-size="19" font-weight="650" fill="#112F36" text-anchor="middle">가상 주소</text>
+<text x="407" y="133" font-size="19" font-weight="650" fill="#112F36" text-anchor="middle">변환</text>
+<text x="520" y="109" font-size="19" font-weight="650" fill="#112F36" text-anchor="middle">프로세스</text>
+<text x="520" y="133" font-size="19" font-weight="650" fill="#112F36" text-anchor="middle">스레드</text>
+<text x="633" y="109" font-size="19" font-weight="650" fill="#112F36" text-anchor="middle">페이지</text>
+<text x="633" y="133" font-size="19" font-weight="650" fill="#112F36" text-anchor="middle">폴트</text>
+<text x="746" y="109" font-size="19" font-weight="650" fill="#112F36" text-anchor="middle">락 순서</text>
+<text x="746" y="133" font-size="19" font-weight="650" fill="#112F36" text-anchor="middle">교착 상태</text>
+<text x="859" y="109" font-size="19" font-weight="650" fill="#112F36" text-anchor="middle">문맥</text>
+<text x="859" y="133" font-size="19" font-weight="650" fill="#112F36" text-anchor="middle">교환</text>
+<text x="977" y="122" font-size="18" font-weight="650" fill="#4B6069" text-anchor="middle">본문</text>
+<path d="M26 150L1014 150" stroke="#D9E4E3" stroke-width="1.5" fill="none"/>
+<text x="30" y="190" font-size="24" font-weight="700" fill="#112F36" text-anchor="start">RAG</text>
+<text x="30" y="218" font-size="17" font-weight="500" fill="#4B6069" text-anchor="start">유사도 검색</text>
+<text x="978" y="206" font-size="26" font-weight="700" fill="#076452" text-anchor="middle">3/6</text>
+<rect x="242" y="166" width="104" height="62" rx="10" fill="#D9F3E9"/>
+<text x="294" y="204" font-size="20" font-weight="700" fill="#076452" text-anchor="middle">본문</text>
+<rect x="355" y="166" width="104" height="62" rx="10" fill="#D9F3E9"/>
+<text x="407" y="204" font-size="20" font-weight="700" fill="#076452" text-anchor="middle">본문</text>
+<rect x="468" y="166" width="104" height="62" rx="10" fill="#D9F3E9"/>
+<text x="520" y="204" font-size="20" font-weight="700" fill="#076452" text-anchor="middle">본문</text>
+<rect x="581" y="166" width="104" height="62" rx="10" fill="#E4EAEE"/>
+<text x="633" y="204" font-size="20" font-weight="700" fill="#4B6069" text-anchor="middle">미발견</text>
+<rect x="694" y="166" width="104" height="62" rx="10" fill="#E4EAEE"/>
+<text x="746" y="204" font-size="20" font-weight="700" fill="#4B6069" text-anchor="middle">미발견</text>
+<rect x="807" y="166" width="104" height="62" rx="10" fill="#E4EAEE"/>
+<text x="859" y="204" font-size="20" font-weight="700" fill="#4B6069" text-anchor="middle">미발견</text>
+<text x="30" y="275" font-size="24" font-weight="700" fill="#112F36" text-anchor="start">+ MCP</text>
+<text x="30" y="303" font-size="17" font-weight="500" fill="#4B6069" text-anchor="start">태그로 목록 조회</text>
+<text x="978" y="291" font-size="26" font-weight="700" fill="#076452" text-anchor="middle">3/6</text>
+<rect x="242" y="251" width="104" height="62" rx="10" fill="#D9F3E9"/>
+<text x="294" y="289" font-size="20" font-weight="700" fill="#076452" text-anchor="middle">본문</text>
+<rect x="355" y="251" width="104" height="62" rx="10" fill="#D9F3E9"/>
+<text x="407" y="289" font-size="20" font-weight="700" fill="#076452" text-anchor="middle">본문</text>
+<rect x="468" y="251" width="104" height="62" rx="10" fill="#D9F3E9"/>
+<text x="520" y="289" font-size="20" font-weight="700" fill="#076452" text-anchor="middle">본문</text>
+<rect x="581" y="251" width="104" height="62" rx="10" fill="#FFEBCE"/>
+<text x="633" y="289" font-size="20" font-weight="700" fill="#8E480E" text-anchor="middle">목록만</text>
+<rect x="694" y="251" width="104" height="62" rx="10" fill="#FFEBCE"/>
+<text x="746" y="289" font-size="20" font-weight="700" fill="#8E480E" text-anchor="middle">목록만</text>
+<rect x="807" y="251" width="104" height="62" rx="10" fill="#FFEBCE"/>
+<text x="859" y="289" font-size="20" font-weight="700" fill="#8E480E" text-anchor="middle">목록만</text>
+<text x="30" y="360" font-size="24" font-weight="700" fill="#112F36" text-anchor="start">+ Agent Loop</text>
+<text x="30" y="388" font-size="17" font-weight="500" fill="#4B6069" text-anchor="start">빠진 본문을 순차 조회</text>
+<text x="978" y="376" font-size="26" font-weight="700" fill="#076452" text-anchor="middle">6/6</text>
+<rect x="242" y="336" width="104" height="62" rx="10" fill="#D9F3E9"/>
+<text x="294" y="374" font-size="20" font-weight="700" fill="#076452" text-anchor="middle">본문</text>
+<rect x="355" y="336" width="104" height="62" rx="10" fill="#D9F3E9"/>
+<text x="407" y="374" font-size="20" font-weight="700" fill="#076452" text-anchor="middle">본문</text>
+<rect x="468" y="336" width="104" height="62" rx="10" fill="#D9F3E9"/>
+<text x="520" y="374" font-size="20" font-weight="700" fill="#076452" text-anchor="middle">본문</text>
+<rect x="581" y="336" width="104" height="62" rx="10" fill="#0B7560"/>
+<text x="633" y="374" font-size="20" font-weight="700" fill="#FFFFFF" text-anchor="middle">본문</text>
+<rect x="694" y="336" width="104" height="62" rx="10" fill="#0B7560"/>
+<text x="746" y="374" font-size="20" font-weight="700" fill="#FFFFFF" text-anchor="middle">본문</text>
+<rect x="807" y="336" width="104" height="62" rx="10" fill="#0B7560"/>
+<text x="859" y="374" font-size="20" font-weight="700" fill="#FFFFFF" text-anchor="middle">본문</text>
+<path d="M26 418L1014 418" stroke="#D9E4E3" stroke-width="1.5" fill="none"/>
+<text x="30" y="457" font-size="22" font-weight="700" fill="#076452" text-anchor="start">마지막 세 글은 제목을 찾은 뒤, 각각의 ID로 본문과 댓글을 확인했다.</text>
+</g>
+</svg>
