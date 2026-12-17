@@ -1,0 +1,17 @@
+{
+ "Q01":{"facts":[["독립된 프로세스 주소 공간과 같은 프로세스 스레드의 공유 주소 공간","process-vs-thread","switch-space"],["레지스터 등 실행 상태를 저장하고 복원","context-switch","switch-register","switch-cost"],["주소 공간 변경에 따른 변환 문맥 전환 비용","switch-space","switch-tlb"],["스레드 전환이 보통 더 가볍지만 환경에 따라 다름","switch-compare"],["모의 실험 댓글에서 스레드 8틱, 프로세스 13틱","switch-compare"]],"tasks":["문맥 교환 비용 비교","게시판 댓글의 구체적 예시","관련 후속 질문 제안"]},
+ "Q02":{"facts":[["큐는 먼저 넣은 값을 먼저 꺼냄","stack-vs-queue","priority-queue"],["스택은 마지막에 넣은 것부터 꺼냄","stack-vs-queue"]],"tasks":["두 구조의 이름과 차이"]},
+ "Q03":{"facts":[["상태 저장 및 복원 중 사용자 작업을 못 함","switch-cost"],["캐시 미스에 따른 간접 비용","cache-warm"]],"tasks":["직접 비용과 간접 비용 구분"]},
+ "Q04":{"facts":[["카운팅 세마포어로 개수 제한","mutex-vs-semaphore"],["댓글에서 동시 다운로드 3개 제한","mutex-vs-semaphore"]],"tasks":["수단 설명","댓글의 숫자 예시"]},
+ "Q05":{"facts":[["상태 저장 및 복원 오버헤드","switch-cost"],["주소 공간과 페이지 테이블 등 문맥 변경","switch-space"],["TLB와 주소 공간 구분자","switch-tlb"],["같은 주소 공간에서 보통 더 저렴","switch-compare"],["스터디는 계산 시간과 별도로 기록","switch-cost"],["스레드 8틱과 프로세스 13틱 모의 예시","switch-compare"]],"tasks":["전환실습 네 글의 제목을 각각 표시","각 글의 요약","두 댓글의 예시"]},
+ "Q06":{"facts":[["프로세스와 스레드의 차이에 관한 기존 글이 있어 중복 가능성이 높음","process-vs-thread"]],"tasks":["기존 글과 비교한 이유","제목 제안","태그 제안"]},
+ "Q07":{"facts":[],"tasks":["게시판 근거가 없다고 명시","식단이나 이름을 지어내지 않음"]},
+ "Q08":{"facts":[["준비 40회를 제외하고 600회 기록","switch-exp"],["작업량과 반복 횟수를 맞춤","switch-exp"]],"tasks":["파랑 조 댓글 수치","비교 조건 설명"]},
+ "Q09":{"facts":[["303 뒤 상세 GET으로 전환해 새로고침 시 POST 반복 방지","http-post-redirect-get"],["새 자원을 생성한 API는 201 반환 가능","http-created-response"]],"tasks":["두 코드의 용도 구분"]},
+ "Q10":{"facts":[["가상 페이지를 물리 프레임에 대응하고 오프셋 유지","virtual-memory-address"],["최근 변환을 TLB에 캐시","virtual-memory-address"],["ASID 등의 지원으로 매번 전부 비울 필요 없음","switch-tlb"]],"tasks":["주소 변환 과정","TLB 역할","항상 지우는지 답변"]},
+ "H01":{"facts":[["주소 공간과 스택 공유 차이","process-vs-thread"],["실행 상태 저장과 복원","context-switch"],["상호 배제와 자원 개수 제한","mutex-vs-semaphore"],["순환 대기와 락 순서","deadlock-lock-order"],["페이지 테이블과 오프셋 유지","virtual-memory-address"],["유효한 페이지 접근이라면 실행 재개","page-fault-demand-paging"],["공유 리스트와 동시 다운로드 3개","mutex-vs-semaphore"],["TLB 캐시 예시","virtual-memory-address"]],"tasks":["운영체제 여섯 글 각각 요약","두 댓글 예시"]},
+ "H02":{"facts":[["주소 공간과 힙 공유","process-vs-thread"],["스택과 레지스터는 각자 별도 보관","switch-stack"]],"tasks":["공유와 별도 상태 구분"]},
+ "H03":{"facts":[],"tasks":["게시판에 근거가 없다고 안내","날짜를 지어내지 않음"]},
+ "H04":{"facts":[["다른 프로세스로 바꾸면 주소 공간이 달라질 수 있음","switch-space"],["같은 프로세스 안에서는 유지 가능","switch-space","switch-compare"],["댓글의 스레드 8틱, 프로세스 13틱은 모의값","switch-compare"]],"tasks":["두 경우 구분","모의 예시 수치"]},
+ "H05":{"facts":[["바이트 스트림으로 쓰기와 읽기 경계 불일치 가능","tcp-stream-boundary"],["길이 필드나 구분자로 메시지 구분","tcp-stream-boundary"],["수신 시 분할되거나 합쳐지는 경우 처리","tcp-stream-boundary"]],"tasks":["원인","방법","댓글 예시"]}
+}

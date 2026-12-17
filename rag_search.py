@@ -90,10 +90,16 @@ def answer_question(question: str, chunks: list[dict]) -> tuple[str, list[dict]]
     return answer, sources
 
 
-def run_rag(collection, question: str) -> dict:
+def top_chunks_for(scored_chunks, top_k=3):
+    if type(top_k) is not int or top_k < 1:
+        raise ValueError("top_k는 양의 정수여야 합니다.")
+    return sorted(scored_chunks, key=lambda chunk: chunk["score"], reverse=True)[:top_k]
+
+
+def run_rag(collection, question: str, top_k=3) -> dict:
     question_vector = embed_question(question)
     scored_chunks = score_chunks(collection, question_vector)
-    top_chunks = sorted(scored_chunks, key=lambda chunk: chunk["score"], reverse=True)[:3]
+    top_chunks = top_chunks_for(scored_chunks, top_k)
     answer, sources = answer_question(question, top_chunks)
     return {
         "answer": answer,

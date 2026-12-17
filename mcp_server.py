@@ -2,6 +2,7 @@
 import json
 import logging
 import os
+import sys
 from functools import lru_cache
 from pathlib import Path
 from time import monotonic
@@ -71,7 +72,11 @@ def database():
     uri = os.getenv("MONGODB_URI")
     if not uri:
         raise ValueError("MONGODB_URI 설정을 확인하세요.")
-    return MongoClient(uri, serverSelectionTimeoutMS=5000)["board"]
+    client = MongoClient(uri, serverSelectionTimeoutMS=5000)
+    if __name__ == "__main__" and sys.argv[1:] == ["--study"]:
+        from experiments.dataset import collections
+        return collections(client)
+    return client["board"]
 
 
 def read_post(post_id):

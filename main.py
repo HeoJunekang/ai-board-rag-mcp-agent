@@ -8,6 +8,7 @@ from pymongo import MongoClient
 from pymongo.errors import PyMongoError
 from werkzeug.exceptions import BadRequest
 
+from adaptive import run as run_adaptive
 from agent import LIMITS, run_agent, run_draft
 from mcp_client import run_request
 from post_service import POST_NOT_FOUND, SEOUL_TZ, find_post, post_detail_data, post_summary
@@ -94,11 +95,23 @@ def ask_agent():
     stage = data.get("stage", "agent")
     if not isinstance(question, str) or not 1 <= len(question.strip()) <= 20000:
         return jsonify(error="질문을 1~20,000자로 입력해 주세요."), 400
-    if not isinstance(stage, str) or stage not in LIMITS:
+    if not isinstance(stage, str) or (stage not in LIMITS and stage != "adaptive"):
         return jsonify(error="단계를 확인하세요."), 400
     if not os.getenv("GEMINI_API_KEY"):
         return jsonify(error="GEMINI_API_KEY 설정을 확인하세요."), 503
-    result = run_agent(client["board"]["rag_chunks"], question.strip(), stage)
+    if stage == "adaptive":
+        data = run_adaptive(client["board"]["rag_chunks"], question.strip(), route_first=True)
+        if data.get("error"):
+            return jsonify(error="AI 도구 또는 응답을 확인하지 못했어요. 잠시 후 다시 시도해 주세요."), 502
+        # Never send private tool arguments, entire evidence or raw prompts to the browser.
+        result = {key: data[key] for key in ("answer","sources","metrics","tools")}
+        result["trace"] = [{k:step[k] for k in ("name","status","origin","found","full")} for step in data["trace"]]
+        result["decisions"] = [{"action":d.get("action"),"reason":str(d.get("reason",""))[:250],
+                                "sufficient":d.get("sufficient")} for d in data["decisions"]]
+        result["guard_count"] = len(data["guards"])
+        result["warning"] = " / ".join(data["warnings"])
+    else:
+        result = run_agent(client["board"]["rag_chunks"], question.strip(), stage)
     for source in result["sources"]:
         source["url"] = url_for("post_detail", post_id=source["post_id"])
     return jsonify(result), 502 if "error" in result else 200

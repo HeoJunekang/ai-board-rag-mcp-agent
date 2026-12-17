@@ -10,10 +10,28 @@ from metrics import elapsed, record
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 EMBEDDING_MODEL = "gemini-embedding-2"
 EMBEDDING_DIMENSIONS = 768
-BOARD_MODEL = "gemini-3.5-flash-lite"
+BOARD_MODEL = os.getenv("STUDY_MODEL") or "gemini-3.5-flash-lite"
 
 
 def gemini_request(path, payload, headers=None):
+    if not os.getenv("STUDY_RPM"):
+        return _send(path, payload, headers)
+    from experiments.pacing import reserve, retry
+    for attempt in range(4):
+        if not path.endswith(":embedContent"):
+            reserve()
+        try:
+            return _send(path, payload, headers)
+        except HTTPError as error:
+            retry(error, attempt)
+        except (TimeoutError, ConnectionError):
+            # Retry only this read-only experiment request. Keep earlier tool results.
+            if attempt >= 2:
+                raise
+            time.sleep(2**attempt)
+
+
+def _send(path, payload, headers=None):
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError("PyCharm 실행 설정에 GEMINI_API_KEY를 추가해 주세요.")
@@ -44,10 +62,11 @@ def gemini_request(path, payload, headers=None):
         raise
     finally:
         usage = (data.get("usage") or {}) if isinstance(data, dict) else {}
+        usage_meta = (data.get("usageMetadata") or {}) if isinstance(data, dict) else {}
         record([{"kind": "embedding" if path.endswith(":embedContent") else "generation",
                  "ms": elapsed(start), "failed": data is None, "http": http_status,
-                 "input": usage.get("total_input_tokens") or 0,
-                 "output": usage.get("total_output_tokens") or 0}])
+                 "input": usage.get("total_input_tokens") or usage_meta.get("promptTokenCount") or 0,
+                 "output": usage.get("total_output_tokens") or usage_meta.get("candidatesTokenCount") or 0}])
 
 
 def embed_text(text: str) -> list[float]:
@@ -73,7 +92,7 @@ def interaction(**payload):
     try:
         return gemini_request("interactions", payload, headers=headers)
     except HTTPError as error:
-        if error.code not in (429, 503):
+        if os.getenv("STUDY_RPM") or error.code not in (429, 503):
             raise
         # 도구를 다시 실행하지 않고 실패한 생성 요청 하나만 재시도한다.
         delay = error.headers.get("Retry-After", "") if error.headers else ""
@@ -86,6 +105,17 @@ def interaction(**payload):
 
 
 def ask_llm(question: str, *, model: str = "gemini-4-hydrogen") -> str:
+    if os.getenv("STUDY_API") == "generateContent":
+        result = gemini_request(
+            f"models/{model}:generateContent",
+            {"contents": [{"role": "user", "parts": [{"text": question}]}]},
+        )
+        candidates = result.get("candidates") or []
+        parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
+        text = "\n".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
+        if not text:
+            raise RuntimeError("Gemini 응답에서 답변 텍스트를 찾지 못했습니다.")
+        return text
     return response_text(interaction(model=model, input=question))
 
 

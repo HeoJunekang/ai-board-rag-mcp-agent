@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="446" viewBox="0 0 1080 446" role="img" aria-labelledby="title desc" lang="ko">
+<title id="title">전환실습 태그가 붙은 글은 1·2·4·5위였다</title>
+<desc id="desc">상위 세 글에는 다른 태그의 글이 하나 섞였다. 처음 답변에는 앞의 두 글만 인용됐고, 4위 TLB와 5위 주소 변환 글은 모델에 전달되지 않았다.</desc>
+<g font-family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, Noto Sans CJK KR, sans-serif">
+<rect x="0" y="0" width="1080" height="446" rx="18" fill="#F5F8FA"/>
+<rect x="0" y="0" width="1080" height="53" rx="16" fill="#102F38"/>
+<rect x="0" y="31" width="1080" height="22" fill="#102F38"/>
+<text x="60" y="35" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF">순위</text>
+<text x="112" y="35" font-size="21" font-weight="700" text-anchor="start" fill="#FFFFFF">게시글 제목과 댓글 예시</text>
+<text x="653" y="35" font-size="20" font-weight="700" text-anchor="middle" fill="#FFFFFF">코사인 유사도</text>
+<text x="838" y="35" font-size="20" font-weight="700" text-anchor="middle" fill="#FFFFFF">전환실습 태그</text>
+<text x="999" y="35" font-size="20" font-weight="700" text-anchor="middle" fill="#FFFFFF">첫 답변</text>
+<rect x="0" y="53" width="1080" height="231" fill="#FFFFFF"/>
+<rect x="0" y="53" width="7" height="231" fill="#008365"/>
+<path d="M28 140H1050" fill="none" stroke="#D4E1E5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M28 224H1050" fill="none" stroke="#D4E1E5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M28 384H1050" fill="none" stroke="#D4E1E5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="60" cy="98" r="20" fill="#E1F5EC" stroke="none" stroke-width="1"/>
+<text x="60" y="106" font-size="23" font-weight="800" text-anchor="middle" fill="#006B54">1</text>
+<text x="112" y="93" font-size="21.5" font-weight="700" text-anchor="start" fill="#102F38">작업을 바꾸는 동안 CPU는 무엇을 할까?</text>
+<path d="M115 107v11h12" fill="none" stroke="#008365" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="139" y="124" font-size="19" font-weight="600" text-anchor="start" fill="#006B54">계산 시간과 전환 비용을 따로 기록</text>
+<text x="653" y="106" font-size="21" font-weight="600" text-anchor="middle" fill="#445E68" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">0.703</text>
+<path d="M795 98l5 5l10 -11" fill="none" stroke="#006B54" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="858" y="106" font-size="21" font-weight="700" text-anchor="middle" fill="#006B54">일치</text>
+<text x="999" y="106" font-size="22" font-weight="700" text-anchor="middle" fill="#006B54">인용</text>
+<circle cx="60" cy="182" r="20" fill="#E1F5EC" stroke="none" stroke-width="1"/>
+<text x="60" y="190" font-size="23" font-weight="800" text-anchor="middle" fill="#006B54">2</text>
+<text x="112" y="177" font-size="21.5" font-weight="700" text-anchor="start" fill="#102F38">같은 프로그램에서 작업자를 바꾸는 편이 가벼운 이유</text>
+<path d="M115 191v11h12" fill="none" stroke="#008365" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="139" y="208" font-size="19" font-weight="600" text-anchor="start" fill="#006B54">모의 실험에서 스레드 8틱, 프로세스 13틱</text>
+<text x="653" y="190" font-size="21" font-weight="600" text-anchor="middle" fill="#445E68" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">0.698</text>
+<path d="M795 182l5 5l10 -11" fill="none" stroke="#006B54" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="858" y="190" font-size="21" font-weight="700" text-anchor="middle" fill="#006B54">일치</text>
+<text x="999" y="190" font-size="22" font-weight="700" text-anchor="middle" fill="#006B54">인용</text>
+<circle cx="60" cy="255" r="20" fill="#EAF0F3" stroke="none" stroke-width="1"/>
+<text x="60" y="263" font-size="23" font-weight="800" text-anchor="middle" fill="#445E68">3</text>
+<text x="112" y="263" font-size="21.5" font-weight="700" text-anchor="start" fill="#102F38">작업 전환 비교에서 무엇을 고정해야 할까요?</text>
+<text x="653" y="263" font-size="21" font-weight="600" text-anchor="middle" fill="#445E68" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">0.687</text>
+<path d="M796 249l13 13m0 -13l-13 13" fill="none" stroke="#445E68" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="858" y="263" font-size="21" font-weight="600" text-anchor="middle" fill="#445E68">다름</text>
+<text x="999" y="263" font-size="22" font-weight="700" text-anchor="middle" fill="#445E68">제외</text>
+<circle cx="60" cy="351" r="20" fill="#FFF0DD" stroke="none" stroke-width="1"/>
+<text x="60" y="359" font-size="23" font-weight="800" text-anchor="middle" fill="#98420E">4</text>
+<text x="112" y="359" font-size="21.5" font-weight="700" text-anchor="start" fill="#102F38">TLB는 문맥 교환 때마다 전부 비워질까?</text>
+<text x="653" y="359" font-size="21" font-weight="600" text-anchor="middle" fill="#445E68" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">0.681</text>
+<path d="M795 351l5 5l10 -11" fill="none" stroke="#006B54" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="858" y="359" font-size="21" font-weight="700" text-anchor="middle" fill="#006B54">일치</text>
+<text x="999" y="359" font-size="22" font-weight="700" text-anchor="middle" fill="#98420E">누락</text>
+<circle cx="60" cy="414" r="20" fill="#FFF0DD" stroke="none" stroke-width="1"/>
+<text x="60" y="422" font-size="23" font-weight="800" text-anchor="middle" fill="#98420E">5</text>
+<text x="112" y="422" font-size="21.5" font-weight="700" text-anchor="start" fill="#102F38">프로세스를 바꾸면 주소 변환은 어떻게 되나요?</text>
+<text x="653" y="422" font-size="21" font-weight="600" text-anchor="middle" fill="#445E68" font-family="SFMono-Regular, Consolas, Liberation Mono, monospace">0.671</text>
+<path d="M795 414l5 5l10 -11" fill="none" stroke="#006B54" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="858" y="422" font-size="21" font-weight="700" text-anchor="middle" fill="#006B54">일치</text>
+<text x="999" y="422" font-size="22" font-weight="700" text-anchor="middle" fill="#98420E">누락</text>
+<path d="M32 301H397 M683 301H1048" fill="8 7" stroke="#194FA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="410" y="283" width="260" height="36" rx="18" fill="#194FA6"/>
+<text x="540" y="308" font-size="20" font-weight="700" text-anchor="middle" fill="#FFFFFF">여기까지 전달  ·  Top 3</text>
+</g>
+</svg>

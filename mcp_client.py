@@ -144,7 +144,7 @@ async def ask_gemini(session, tools, question):
         return reply
 
 
-async def run_mcp(*, question=None, tool_name=None, arguments=None, handler=None):
+async def run_mcp(*, question=None, tool_name=None, arguments=None, handler=None, study=False):
     # 기존 Python 3.9 환경에서도 Flask와 RAG는 시작할 수 있게 한다.
     try:
         from mcp import ClientSession, StdioServerParameters
@@ -154,8 +154,8 @@ async def run_mcp(*, question=None, tool_name=None, arguments=None, handler=None
 
     server = StdioServerParameters(
         command=sys.executable,
-        args=[str(Path(__file__).with_name("mcp_server.py"))],
-        env={key: os.environ[key] for key in ("MONGODB_URI", "GEMINI_API_KEY") if key in os.environ},
+        args=[str(Path(__file__).with_name("mcp_server.py"))] + (["--study"] if study else []),
+        env={key: os.environ[key] for key in ("MONGODB_URI", "GEMINI_API_KEY", "STUDY_RPM", "STUDY_MODEL", "STUDY_API") if key in os.environ},
     )
     async with stdio_client(server) as (reader, writer):
         async with ClientSession(reader, writer) as session:
